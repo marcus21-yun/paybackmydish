@@ -45,3 +45,51 @@ body {
 button {
   touch-action: manipulation;
 }
+
+/* ── 컨베이어 벨트 이물질 검시 연출 ── */
+@keyframes pb-belt {
+  from { background-position-x: 0; }
+  to { background-position-x: 36px; }
+}
+@keyframes pb-ride {
+  0% { transform: translateX(-115%); }
+  100% { transform: translateX(0); }
+}
+@keyframes pb-scanline {
+  0% { left: 4%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 96%; opacity: 0; }
+}
+@keyframes pb-siren-red {
+  0%, 49% { opacity: 1; box-shadow: 0 0 14px 4px rgba(239, 68, 68, 0.9); }
+  50%, 100% { opacity: 0.25; box-shadow: none; }
+}
+@keyframes pb-siren-blue {
+  0%, 49% { opacity: 0.25; box-shadow: none; }
+  50%, 100% { opacity: 1; box-shadow: 0 0 14px 4px rgba(59, 130, 246, 0.9); }
+}
+@keyframes pb-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes pb-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+  50% { transform: scale(1.025); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+}
+@keyframes pb-siren-icon {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
+}
+.pb-belt { animation: pb-belt 0.6s linear infinite; }
+.pb-ride { animation: pb-ride 2.6s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
+.pb-scanline { animation: pb-scanline 2.6s linear both; }
+.pb-siren-red { animation: pb-siren-red 0.7s steps(1, end) infinite; }
+.pb-siren-blue { animation: pb-siren-blue 0.7s steps(1, end) infinite; }
+.pb-pop { animation: pb-pop 0.45s ease-out both; }
+.pb-pulse { animation: pb-pulse 1.2s ease-in-out infinite; }
+.pb-siren-icon { display: inline-block; animation: pb-siren-icon 0.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pb-belt, .pb-ride, .pb-scanline, .pb-siren-red, .pb-siren-blue, .pb-pulse, .pb-siren-icon { animation-duration: 0.01ms; animation-iteration-count: 1; }
+}
