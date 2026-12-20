@@ -3,6 +3,7 @@ import { REASONS, REASON_LABEL, type DisputeReason, type OutboundRecord } from '
 import { formatKst } from '../lib/time';
 import { DISCLAIMER_TEXT } from './Disclaimer';
 import { A4_H, A4_W } from '../lib/pdf';
+import { INSPECTOR_IMG, TRACKS, trackOf } from '../lib/tracks';
 
 /**
  * 소명 PDF용 A4 시트(794×1123px). html2canvas 가 oklch 등 최신 색 함수를 읽지 못하므로
@@ -29,7 +30,7 @@ function Photo({ url, label }: { url: string; label: string }) {
   return (
     <div
       style={{
-        height: 560,
+        height: 500,
         background: C.soft,
         border: `1px solid ${C.line}`,
         borderRadius: 6,
@@ -45,6 +46,7 @@ function Photo({ url, label }: { url: string; label: string }) {
 }
 
 export default function PdfSheet(p: PdfSheetProps) {
+  const track = trackOf(p.reason);
   return (
     <div
       id="pdf-sheet-wrap"
@@ -66,14 +68,50 @@ export default function PdfSheet(p: PdfSheetProps) {
           position: 'relative',
         }}
       >
-        {/* 제목 */}
-        <div style={{ ...row, justifyContent: 'space-between', borderBottom: `2px solid ${C.ink}`, paddingBottom: 10 }}>
-          <div style={{ fontSize: 24, fontWeight: 700 }}>출고 원본 · 고객 컴플레인 비교 소명서</div>
-          <div style={{ fontSize: 12, color: C.sub, paddingTop: 10, whiteSpace: 'nowrap' }}>생성일 {p.createdDate}</div>
+        {/* 제목 + 검시관 엠블럼 */}
+        <div style={{ ...row, justifyContent: 'space-between', alignItems: 'center', borderBottom: `2px solid ${C.ink}`, paddingBottom: 10 }}>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: C.accent, letterSpacing: 0.5 }}>내음식값줘 · 배달 음식 클레임 출고 증빙</div>
+            <div style={{ fontSize: 24, fontWeight: 700, marginTop: 2 }}>출고 원본 · 고객 컴플레인 비교 소명서</div>
+            <div style={{ fontSize: 12, color: C.sub, marginTop: 4 }}>생성일 {p.createdDate}</div>
+          </div>
+          <img
+            src={INSPECTOR_IMG}
+            alt="검시관 정밀 검사 엠블럼"
+            style={{ width: 118, height: 84, objectFit: 'cover', objectPosition: '38% 45%', borderRadius: 6, border: `1px solid ${C.line}` }}
+          />
         </div>
         <div style={{ marginTop: 8, fontSize: 13, color: C.sub }}>
           매장명 <b style={{ color: C.ink }}>{p.record.storeName}</b> · 주문번호 <b style={{ color: C.ink }}>{p.record.orderNo}</b> ·
           사건 번호 <b style={{ color: C.ink }}>{p.caseNo}</b>
+        </div>
+        {/* 적용 분야 구분 */}
+        <div style={{ ...row, marginTop: 8, gap: 8 }}>
+          {(['specialized', 'general'] as const).map((tid) => {
+            const t = TRACKS[tid];
+            const on = track.id === tid;
+            return (
+              <div
+                key={tid}
+                style={{
+                  flex: 1,
+                  padding: '6px 10px',
+                  borderRadius: 6,
+                  border: `1.5px solid ${on ? C.accent : C.line}`,
+                  background: on ? '#fff7ed' : C.soft,
+                  color: on ? C.ink : C.sub,
+                }}
+              >
+                <div style={{ fontSize: 12.5, fontWeight: 700 }}>
+                  {on ? '■' : '□'} {t.tag} {t.title}
+                </div>
+                <div style={{ fontSize: 11, marginTop: 1 }}>{t.scope}</div>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ marginTop: 4, fontSize: 12, color: C.sub }}>
+          적용 분야 구분: <b style={{ color: C.accent }}>{track.short}</b> — {track.focus}
         </div>
 
         {/* 사진 비교 */}
