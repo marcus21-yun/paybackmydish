@@ -10,6 +10,7 @@ import type { OutboundRecord, StorageHealth } from '../types/record';
 type ArchiveRecord = OutboundRecord & { note?: string; pinned?: boolean; retentionDays?: number; source: 'camera' | 'upload' | 'sample' };
 type SearchRow = { record: ArchiveRecord; searchKey: string };
 type Filter = 'all' | 'expiring' | 'disputed' | 'pinned';
+const PAGE_SIZE = 40;
 
 function useDebounced<T>(value: T, ms: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -100,6 +101,7 @@ export default function HistoryPage() {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounced(query, 80);
   const [filter, setFilter] = useState<Filter>('all');
+  const [page, setPage] = useState({ key: 'all:', count: PAGE_SIZE });
   const [open, setOpen] = useState<ArchiveRecord | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [toast, show] = useToast();
@@ -128,6 +130,9 @@ export default function HistoryPage() {
       return true;
     }).map(({ record }) => record);
   }, [debouncedQuery, filter, indexed, disputedIds]);
+  const pageKey = `${filter}:${debouncedQuery}`;
+  const visibleCount = page.key === pageKey ? page.count : PAGE_SIZE;
+  const visibleRows = useMemo(() => rows.slice(0, visibleCount), [rows, visibleCount]);
 
   const goDispute = (record: ArchiveRecord) => nav(`/dispute?recordId=${encodeURIComponent(record.id)}&record=${encodeURIComponent(record.id)}`);
   const remove = async (record: ArchiveRecord) => {
@@ -171,7 +176,8 @@ export default function HistoryPage() {
         </div>
       </div>
       {loadError && <div className="mt-3 rounded-2xl border border-red-200 bg-white p-5 text-center" role="alert"><p className="text-sm font-bold text-red-700">보관함을 열지 못했습니다.</p><p className="mt-1 break-words text-[11px] text-slate-500">{loadError}</p><button onClick={reload} className="mt-3 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white">다시 시도</button></div>}
-      {!loadError && <div className="mt-3 space-y-3">{rows.map((record) => <RecordCard key={record.id} record={record} removing={removingId === record.id} onOpen={() => setOpen(record)} onDispute={() => goDispute(record)} />)}</div>}
+      {!loadError && <div className="mt-3 space-y-3">{visibleRows.map((record) => <RecordCard key={record.id} record={record} removing={removingId === record.id} onOpen={() => setOpen(record)} onDispute={() => goDispute(record)} />)}</div>}
+      {!loadError && visibleRows.length < rows.length && <button onClick={() => setPage({ key: pageKey, count: visibleCount + PAGE_SIZE })} className="mt-3 w-full rounded-xl bg-white py-3 text-sm font-extrabold text-slate-700 shadow-sm ring-1 ring-slate-300">더 보기 · {visibleRows.length}/{rows.length}건</button>}
       {!loadError && all && all.length === 0 && <div className="mt-8 rounded-2xl border-2 border-dashed border-slate-300 bg-white p-7 text-center"><p className="text-3xl">🗃️</p><p className="mt-2 text-sm font-extrabold text-slate-800">아직 각인된 출고 기록이 없어요.</p><p className="mt-1 text-[11px] text-slate-500">출고 사진을 저장하면 방어 카드가 쌓입니다.</p><button onClick={addSample} className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white">샘플 카드 불러오기</button></div>}
       {!loadError && all && all.length > 0 && rows.length === 0 && <div className="mt-8 text-center text-sm text-slate-500"><p>조건에 맞는 방어 카드가 없어요.</p><button onClick={() => { setQuery(''); setFilter('all'); }} className="mt-3 rounded-lg bg-white px-4 py-2 text-xs font-bold text-slate-700 ring-1 ring-slate-300">검색·필터 초기화</button></div>}
       {open && <Detail record={open} onClose={() => setOpen(null)} onChanged={reload} onDelete={() => remove(open)} onDispute={() => goDispute(open)} />}
