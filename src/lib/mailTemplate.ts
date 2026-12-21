@@ -25,7 +25,7 @@ export function buildMail(i: MailInput): string {
     `주문번호 ${i.orderNo} 건에 대해 출고 원본 기록을 근거로 이의제기드립니다.`,
     `1) 출고 시각: ${i.capturedAtKst} (KST) / 출고 원본 사진 SHA-256: ${i.sha256.slice(0, 16)}`,
     `2) 적용 분야: ${trackOf(i.reason).short} — 첨부 소명 PDF와 출고 원본 사진을 함께 확인해 주시기 바랍니다.`,
-    `3) 고객 제출 사진과 출고 원본을 대조한 결과, ${REASON_LABEL[i.reason]} 관련 ${ASK[i.reason]}를 검토해 주시면 감사하겠습니다.`,
+    `3) 고객 제출 사진과 출고 원본을 대조하여 ${REASON_LABEL[i.reason]} 관련 ${ASK[i.reason]}를 검토해 주시기 바랍니다. 본 자료는 참고용이며 법률 자문이 아닙니다.`,
   ].join('\n');
 }
 

@@ -10,3 +10,6 @@ export type Forensics = DisputeDraft['forensics'];
 export async function runForensics(_image?: Blob): Promise<Forensics> {
   return { provider: 'truthscan', status: 'mock' };
 }
+
+/** Phase 2 연결 지점. 비밀 키는 클라이언트가 아닌 서버리스 프록시 환경에만 둔다. */
+export const FORENSICS_PROXY_PATH = '/api/forensics/truthscan';
