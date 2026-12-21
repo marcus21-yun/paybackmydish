@@ -13,6 +13,7 @@ import { exportVerificationPackage, renderSheetToPdf } from '../lib/pdf';
 import { listRecords, saveDispute } from '../lib/storage';
 import { formatKst, toKstIso } from '../lib/time';
 import { sha256Hex } from '../lib/hash';
+import { makeCaseNo } from '../lib/caseNo';
 import { REASON_LABEL, type DisputeCase, type DisputeReason, type OutboundRecord } from '../types/record';
 import { INSPECTOR_IMG, TRACKS, TRACK_ORDER, trackOf } from '../lib/tracks';
 
@@ -28,12 +29,6 @@ function useObjectUrl(blob: Blob | null): string | null {
     return () => URL.revokeObjectURL(u);
   }, [blob]);
   return url;
-}
-
-function makeCaseNo(record: OutboundRecord, createdAt: string): string {
-  const date = createdAt.slice(0, 10).replaceAll('-', '');
-  const time = createdAt.slice(11, 19).replaceAll(':', '');
-  return `C-${date}-${time}-${record.sha256.slice(0, 6).toUpperCase()}`;
 }
 
 function findDispute(recordId: string): Promise<DisputeCase | null> {

@@ -24,6 +24,8 @@
 
 ## 공지
 
+- [상태: OPEN] [담당: B] [파일: src/pages/HistoryPage.tsx, src/components/RecordCard.tsx] 결함4 재검증 실패: 프로덕션 Playwright 390×844, 500건 첫 검색 DOM 반영 555.6ms(목표 p95 ≤200ms). 500개 카드 전체 렌더 비용 제거(가상화/페이지 제한 등) 후 재작업 요청
+- [상태: DONE] [담당: C] [파일: src/lib/caseNo.ts, src/pages/DisputePage.tsx] FR-12 caseNo 생성기를 순수 모듈 makeCaseNo로 분리·export하고 호출부 연결 완료; npm run build 통과
 - [상태: DONE] [담당: B] [파일: src/pages/HistoryPage.tsx] StorageHealth를 A의 getStorageHealth API로 연결해 TS2339 해소, npm run build 통과
 - [상태: DONE] [담당: A] [파일: src/types/record.ts] v3.1 스키마 반영 완료 — B/C 사용 가능 (commit d1707bb)
 - [상태: DONE] [담당: A] [파일: src/pages/ScanPage.tsx, src/lib/capture.ts, src/lib/storage.ts, src/lib/hash.ts, src/lib/time.ts, src/lib/sound.ts] FR-01~06 및 스캔 게임 피드백 구현 완료; npm test 5 files/9 tests, npm run build 통과
