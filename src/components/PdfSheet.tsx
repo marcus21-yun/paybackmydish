@@ -15,6 +15,7 @@ export type PdfSheetProps = {
   complaintUrl: string;
   complaintUploadedAt: string;
   complaintExif: string | null;
+  complaintSha256: string;
   reason: DisputeReason;
   note: string;
   caseNo: string;
@@ -132,6 +133,8 @@ export default function PdfSheet(p: PdfSheetProps) {
               업로드 시각 {formatKst(p.complaintUploadedAt)} (KST)
               <br />
               EXIF 촬영시각 {p.complaintExif ? `있음 (${p.complaintExif})` : '확인 불가'}
+              <br />
+              SHA-256 앞 16자리 <span style={{ fontFamily: 'monospace' }}>{p.complaintSha256.slice(0, 16)}</span>
             </div>
           </div>
         </div>
@@ -151,7 +154,9 @@ export default function PdfSheet(p: PdfSheetProps) {
           </div>
           <div style={{ padding: '8px 12px', borderBottom: `1px solid ${C.line}` }}>
             <b>증빙 해시(전체 SHA-256)</b>
-            <div style={{ fontFamily: 'monospace', fontSize: 12, wordBreak: 'break-all', marginTop: 2 }}>{p.record.sha256}</div>
+            <div style={{ fontFamily: 'monospace', fontSize: 11, wordBreak: 'break-all', marginTop: 2 }}>출고: {p.record.sha256}</div>
+            <div style={{ fontFamily: 'monospace', fontSize: 11, wordBreak: 'break-all', marginTop: 2 }}>고객: {p.complaintSha256}</div>
+            <div style={{ fontSize: 11, color: C.sub, marginTop: 3 }}>※ 위 SHA-256은 앱에 저장된 JPEG 파일(저장본) 기준 해시입니다.</div>
           </div>
           <div style={{ padding: '8px 12px' }}>
             <b>외부 포렌식 판별</b>&nbsp;&nbsp;미연결(Mock) — Phase 2 연동 예정

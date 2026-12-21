@@ -1,36 +1,102 @@
+export type CaptureSource = 'camera' | 'upload' | 'sample';
+
 export type OutboundRecord = {
   id: string; // crypto.randomUUID()
   orderNo: string; // 주문번호(수기 입력, 비우면 임시번호)
   storeName: string; // 설정값
   capturedAt: string; // ISO 8601, KST(+09:00)
-  imageBlob: Blob; // 출고 원본 (IndexedDB)
+  exifCapturedAt: string | null;
+  imageBlob: Blob;
   thumbDataUrl: string; // 목록용 썸네일 (긴 변 240px)
   width: number;
   height: number;
-  sha256: string; // 64자 hex — 사진 바이트 해시
-  hashShort: string; // sha256.slice(0, 8)
-  expiresAt: string; // capturedAt + 7일
-  source: 'camera' | 'sample';
+  originalByteSize: number;
+  storedByteSize: number;
+  sha256: string;
+  hashShort: string;
+  hashBasis: 'stored_jpeg';
+  piiMasked: boolean;
+  piiMaskCount: number;
+  pinned: boolean;
+  retentionDays: 7 | 14 | 30;
+  expiresAt: string;
+  source: CaptureSource;
 };
 
 export type DisputeReason = 'foreign' | 'missing' | 'damaged' | 'quantity' | 'wrong' | 'other';
 
-export type DisputeDraft = {
+export type ForensicsResult = {
+  provider: 'truthscan';
+  status: 'mock' | 'done' | 'error';
+  verdict?: 'real' | 'ai_edited' | 'digitally_edited' | 'uncertain';
+  score?: number;
+  heatmapUrl?: string;
+  checkedAt?: string;
+};
+
+export type DisputeCase = {
   id: string;
-  recordId: string; // 매칭된 출고 기록
+  caseNo: string;
+  recordId: string;
   orderNo: string;
   reason: DisputeReason;
-  note: string; // 점주 1줄 메모
-  complaintImageBlob?: Blob; // 고객 컴플레인 사진
-  complaintExifTime?: string | null; // 없으면 null → "확인 불가"
+  note: string;
+  complaintImageBlob?: Blob;
+  complaintSha256?: string;
+  complaintUploadedAt?: string;
+  complaintExifTime: string | null;
   createdAt: string;
-  forensics: {
-    provider: 'truthscan';
-    status: 'mock' | 'done' | 'error'; // Phase 1은 항상 'mock'
-    verdict?: 'real' | 'ai_edited' | 'digitally_edited' | 'uncertain';
-    score?: number; // 0~100 (참고 지표)
-    heatmapUrl?: string;
+  updatedAt: string;
+  forensics: ForensicsResult;
+  outcome?: 'recovered' | 'partial' | 'rejected' | 'not_submitted';
+};
+
+/** @deprecated v3.1에서 DisputeCase로 개명. 기존 화면의 점진적 이행을 위한 별칭. */
+export type DisputeDraft = DisputeCase;
+
+export type ExportManifest = {
+  schemaVersion: '3.1';
+  appVersion: string;
+  exportedAt: string;
+  caseNo: string;
+  storeName: string;
+  orderNo: string;
+  reason: DisputeReason;
+  outbound: {
+    filename: string;
+    source: CaptureSource;
+    capturedAt: string;
+    exifCapturedAt: string | null;
+    sha256: string;
+    hashBasis: 'stored_jpeg';
+    piiMasked: boolean;
+    width: number;
+    height: number;
+    bytes: number;
   };
+  complaint: {
+    filename: string;
+    uploadedAt: string;
+    exifCapturedAt: string | null;
+    sha256: string;
+    bytes: number;
+  };
+  disclaimer: string;
+};
+
+export type PurgeLogEntry = {
+  id: string;
+  purgedAt: string;
+  deletedCount: number;
+  trigger: 'startup' | 'visibility' | 'history' | 'manual';
+};
+
+export type StorageHealth = {
+  persisted: boolean | null;
+  usageBytes: number | null;
+  quotaBytes: number | null;
+  usageRatio: number | null;
+  warning: boolean;
 };
 
 export const REASON_LABEL: Record<DisputeReason, string> = {
