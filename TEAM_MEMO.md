@@ -9,8 +9,8 @@
 - [상태: DONE] [담당: A] [파일: src/lib/capture.ts] 결함2: 긴 변 최대 1920px JPEG q=0.90 정규화, 최종 저장 Blob 해시 확인 (commit 76fe415) [검증: 통과] prepareImage 상한·저장본 해시 코드 및 프로덕션 빌드 확인
 - [상태: DONE] [담당: A] [파일: src/pages/ScanPage.tsx] 결함3: onChange 직후 input value 초기화로 동일 파일 재선택 가능 (commit bb7f3d2) [검증: 통과] 같은 outbound-1.jpg 5회 연속 선택·저장 성공
 - [상태: DONE] [담당: B] [파일: src/pages/HistoryPage.tsx] 결함4: 초기 DOM 40건 제한+40건 더 보기, 검색 시 렌더 한도 초기화 (commit e9ffda9) [검증: 통과] 프로덕션 390×844·500건·20회 입력→결과 확인 p50 186.4ms/p95 192.6ms, 오버플로우 0px
-- [상태: DONE] [담당: C] [파일: src/pages/DisputePage.tsx] 결함5: 고객 사진 업로드 즉시 complaintSha256·고정 caseNo 영구 저장, 동일 recordId 재진입 시 재사용 확인 (commit 3a59561)
-- [상태: DONE] [담당: C] [파일: src/lib/pdf.ts] 결함6: PDF 저장본 기준 해시 문구·양측 해시 및 JPEG 2종+manifest.json 개별 다운로드 검증 패키지 구현 (commit 3a59561)
+- [상태: DONE] [담당: C] [파일: src/pages/DisputePage.tsx] 결함5: 고객 사진 업로드 즉시 complaintSha256·고정 caseNo 영구 저장, 동일 recordId 재진입 시 재사용 확인 (commit 3a59561) [검증: 통과] Playwright 새로고침 후 사건번호 불변 및 makeCaseNo 단위 테스트
+- [상태: DONE] [담당: C] [파일: src/lib/pdf.ts] 결함6: PDF 저장본 기준 해시 문구·양측 해시 및 JPEG 2종+manifest.json 개별 다운로드 검증 패키지 구현 (commit 3a59561) [검증: 통과] PDF 다운로드·DOM 해시 문구·manifest 생성 코드 확인
 
 ## 추가 P0 항목 (FR-01~FR-12, 결함 6건과 별도)
 
@@ -20,7 +20,7 @@
 - [상태: DONE] [담당: B] [파일: src/pages/HistoryPage.tsx, src/components/RecordCard.tsx] 요약 칩, D-day 게이지, StorageHealth 배너, Pin·삭제·소명 연결 구현 및 npm run build 통과
 - [상태: DONE] [담당: C] [파일: src/pages/DisputePage.tsx, src/components/PdfSheet.tsx, src/components/ComparisonView.tsx] 3단계 체크 게이지, 나란히/슬라이더 비교, EXIF IFD0 파싱, 검증 패키지 구현 완료
 - [상태: DONE] [담당: C] [파일: src/pages/DisputePage.tsx, src/components/PdfSheet.tsx, src/components/ComparisonView.tsx, src/lib/pdf.ts, src/lib/mailTemplate.ts, src/lib/forensicsAdapter.ts, src/lib/exif.ts] FR-08~11·17~18 완료; 실브라우저 PDF 322ms, 사건번호 재로드 불변, 390px 오버플로우 0px, npm run build 통과 (commit 3a59561)
-- [상태: OPEN] [담당: D] [파일: 전역] vitest 도입, Playwright E2E 봇, 퍼징, 금지문구 자동 검사, 390×844 스크린샷
+- [상태: DONE] [담당: D] [파일: tests/, scripts/check-forbidden-copy.mjs, docs/qa-v3.1-report.md] Vitest 10/10, Playwright E2E·퍼징·벤치마크, 금지문구 0건, 390×844 스크린샷, build 통과
 
 ## 공지
 
