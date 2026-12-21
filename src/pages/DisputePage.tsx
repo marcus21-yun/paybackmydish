@@ -9,10 +9,12 @@ import { fetchSample, saveOutbound } from '../lib/capture';
 import { readExifTime } from '../lib/exif';
 import { runForensics, type Forensics } from '../lib/forensicsAdapter';
 import { buildMail, copyText } from '../lib/mailTemplate';
-import { renderSheetToPdf } from '../lib/pdf';
+import { exportVerificationPackage, renderSheetToPdf } from '../lib/pdf';
 import { listRecords, saveDispute } from '../lib/storage';
-import { formatKst, formatKstDate, toKstIso } from '../lib/time';
-import { REASON_LABEL, type DisputeReason, type OutboundRecord } from '../types/record';
+import { formatKst, toKstIso } from '../lib/time';
+import { sha256Hex } from '../lib/hash';
+import { makeCaseNo } from '../lib/caseNo';
+import { REASON_LABEL, type DisputeCase, type DisputeReason, type OutboundRecord } from '../types/record';
 import { INSPECTOR_IMG, TRACKS, TRACK_ORDER, trackOf } from '../lib/tracks';
 
 function useObjectUrl(blob: Blob | null): string | null {
@@ -29,6 +31,22 @@ function useObjectUrl(blob: Blob | null): string | null {
   return url;
 }
 
+function findDispute(recordId: string): Promise<DisputeCase | null> {
+  return new Promise((resolve) => {
+    const req = indexedDB.open('paybackmydish');
+    req.onerror = () => resolve(null);
+    req.onsuccess = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('disputes')) { db.close(); resolve(null); return; }
+      const tx = db.transaction('disputes', 'readonly');
+      const get = tx.objectStore('disputes').index('recordId').get(recordId);
+      get.onsuccess = () => resolve((get.result as DisputeCase | undefined) ?? null);
+      get.onerror = () => resolve(null);
+      tx.oncomplete = () => db.close();
+    };
+  });
+}
+
 export default function DisputePage() {
   const [params] = useSearchParams();
   const autoDemo = params.get('demo') === 'conveyor';
@@ -41,6 +59,7 @@ export default function DisputePage() {
   const [reason, setReason] = useState<DisputeReason>('foreign');
   const [note, setNote] = useState('');
   const [forensics, setForensics] = useState<Forensics>({ provider: 'truthscan', status: 'mock' });
+  const [dispute, setDispute] = useState<DisputeCase | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, show] = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -59,12 +78,33 @@ export default function DisputePage() {
   const recordUrl = useObjectUrl(record?.imageBlob ?? null);
   const complaintUrl = useObjectUrl(complaint);
 
+  useEffect(() => {
+    let active = true;
+    if (!recordId) { setDispute(null); setComplaint(null); return; }
+    findDispute(recordId).then((saved) => {
+      if (!active) return;
+      setDispute(saved);
+      setComplaint(saved?.complaintImageBlob ?? null);
+      setUploadedAt(saved?.complaintUploadedAt ?? null);
+      setExif(saved?.complaintExifTime ?? null);
+      if (saved) { setReason(saved.reason); setNote(saved.note); setForensics(saved.forensics); }
+    });
+    return () => { active = false; };
+  }, [recordId]);
+
   const pickComplaint = async (blob: Blob | undefined) => {
-    if (!blob) return;
-    setComplaint(blob);
-    setUploadedAt(toKstIso());
-    setExif(await readExifTime(blob)); // 없거나 스크린샷이어도 null → "확인 불가"
-    setForensics(await runForensics(blob));
+    if (!blob || !record) return;
+    const now = toKstIso();
+    const [complaintSha256, complaintExifTime, result] = await Promise.all([sha256Hex(blob), readExifTime(blob), runForensics(blob)]);
+    const current = dispute ?? await findDispute(record.id);
+    const next: DisputeCase = {
+      id: current?.id ?? crypto.randomUUID(), caseNo: current?.caseNo ?? makeCaseNo(record, now), recordId: record.id,
+      orderNo: record.orderNo, reason, note, complaintImageBlob: blob, complaintSha256, complaintUploadedAt: now,
+      complaintExifTime, createdAt: current?.createdAt ?? now, updatedAt: now, forensics: result,
+    };
+    await saveDispute(next);
+    setComplaint(blob); setUploadedAt(now); setExif(complaintExifTime); setForensics(result); setDispute(next);
+    show('고객 사진 해시와 사건번호를 저장했습니다');
   };
 
   const loadSampleRecord = async () => {
@@ -83,27 +123,21 @@ export default function DisputePage() {
     }
   };
 
-  const ready = !!(record && recordUrl && complaint && complaintUrl && uploadedAt);
+  const ready = !!(record && recordUrl && complaint && complaintUrl && uploadedAt && dispute?.complaintSha256);
 
   const makePdf = async () => {
-    if (!ready || !record) return;
+    if (!ready || !record || !dispute) return;
     setBusy(true);
     try {
-      await saveDispute({
-        id: crypto.randomUUID(),
-        recordId: record.id,
-        orderNo: record.orderNo,
-        reason,
-        note,
-        complaintImageBlob: complaint ?? undefined,
-        complaintExifTime: exif,
-        createdAt: toKstIso(),
-        forensics,
-      });
+      const saved = { ...dispute, reason, note, complaintExifTime: exif, forensics, updatedAt: toKstIso() };
+      await saveDispute(saved);
+      setDispute(saved);
       const el = document.getElementById('pdf-sheet');
       if (!el) throw new Error('PDF 시트를 만들지 못했습니다');
       const safeNo = record.orderNo.replace(/[^0-9A-Za-z가-힣_-]/g, '');
-      await renderSheetToPdf(el, `소명서_${safeNo || 'order'}.pdf`);
+      const started = performance.now();
+      await renderSheetToPdf(el, `소명서_${safeNo || 'order'}_${saved.caseNo}.pdf`);
+      if (import.meta.env.DEV) console.info(`[pdf] 생성 ${Math.round(performance.now() - started)}ms`);
       show('PDF를 만들었어요');
     } catch (e) {
       show(e instanceof Error ? e.message : 'PDF 생성에 실패했습니다');
@@ -136,8 +170,14 @@ export default function DisputePage() {
     window.setTimeout(() => reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
 
-  const today = formatKstDate(toKstIso());
-  const caseNo = record ? `C-${today.replaceAll('-', '')}-${record.hashShort.slice(0, 4).toUpperCase()}` : '';
+  const evidenceSteps = [!!record, !!reason, ready];
+  const createdDate = (dispute?.createdAt ?? toKstIso()).slice(0, 10);
+
+  const exportPackage = () => {
+    if (!record || !dispute) return;
+    try { exportVerificationPackage(record, { ...dispute, reason, note }); show('검증 파일 3개를 내보냈습니다'); }
+    catch (e) { show(e instanceof Error ? e.message : '검증 패키지를 만들지 못했습니다'); }
+  };
 
   return (
     <div className="space-y-4 p-3 pb-6">
@@ -190,14 +230,14 @@ export default function DisputePage() {
             샘플 고객 사진
           </button>
         </div>
-        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => pickComplaint(e.target.files?.[0])} />
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void pickComplaint(e.target.files?.[0]); e.target.value = ''; }} />
         <input
           ref={camRef}
           type="file"
           accept="image/*"
           capture="environment"
           className="hidden"
-          onChange={(e) => pickComplaint(e.target.files?.[0])}
+          onChange={(e) => { void pickComplaint(e.target.files?.[0]); e.target.value = ''; }}
         />
       </section>
 
@@ -289,12 +329,23 @@ export default function DisputePage() {
         <p className="text-[12px] text-slate-600">
           적용 분야: <b>{track.short}</b> — PDF와 5줄 메일 문구에 함께 표시됩니다.
         </p>
+        <ol className="grid grid-cols-3 gap-1.5" aria-label="증빙팩 생성 단계">
+          {['출고 원본 매칭', '사유·메모 입력', '소명팩 생성 준비'].map((label, index) => (
+            <li key={label} className={`rounded-lg px-2 py-2 text-center text-[11px] font-bold ${evidenceSteps[index] ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
+              <span className="block text-base" aria-hidden="true">{evidenceSteps[index] ? '✓' : '○'}</span>{label}
+            </li>
+          ))}
+        </ol>
+        {ready && <p className="rounded-lg bg-emerald-50 py-2 text-center text-[12px] font-extrabold text-emerald-700" role="status">CLEAR · 증빙팩 생성 완료</p>}
         <button
           onClick={makePdf}
           disabled={!ready || busy}
           className="w-full rounded-xl bg-orange-500 py-3.5 text-[15px] font-bold text-white disabled:bg-slate-300 active:bg-orange-600"
         >
-          {busy ? 'PDF 만드는 중…' : 'A4 1장 한글 소명 PDF 다운로드'}
+          {busy ? 'PDF 만드는 중…' : '소명 PDF 발급'}
+        </button>
+        <button onClick={exportPackage} disabled={!ready} className="w-full rounded-xl bg-slate-100 py-3 text-[14px] font-bold text-slate-800 disabled:text-slate-400">
+          검증 패키지 내보내기
         </button>
         <button
           onClick={copyMail}
@@ -307,17 +358,18 @@ export default function DisputePage() {
         <Disclaimer className="text-center" />
       </section>
 
-      {ready && record && recordUrl && complaintUrl && uploadedAt && (
+      {ready && record && recordUrl && complaintUrl && uploadedAt && dispute?.complaintSha256 && (
         <PdfSheet
           record={record}
           recordUrl={recordUrl}
           complaintUrl={complaintUrl}
           complaintUploadedAt={uploadedAt}
           complaintExif={exif}
+          complaintSha256={dispute.complaintSha256}
           reason={reason}
           note={note}
-          caseNo={caseNo}
-          createdDate={today}
+          caseNo={dispute.caseNo}
+          createdDate={createdDate}
         />
       )}
       {toast}

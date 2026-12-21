@@ -20,6 +20,11 @@ export function plusDaysKstIso(iso: string, days: number): string {
   return toKstIso(new Date(new Date(iso).getTime() + days * DAY_MS));
 }
 
+/** KST 달력 날짜(YYYY-MM-DD). 당일 저장 건수 계산에서 순수 함수로 사용. */
+export function kstDateKey(value: Date | string = new Date()): string {
+  return toKstIso(value instanceof Date ? value : new Date(value)).slice(0, 10);
+}
+
 /** 만료까지 남은 일수 배지: D-7 ~ D-0 */
 export function dDay(expiresAt: string, now: number = Date.now()): string {
   const left = Math.ceil((new Date(expiresAt).getTime() - now) / DAY_MS);

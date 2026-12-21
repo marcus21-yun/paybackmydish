@@ -3,3 +3,6 @@ dist
 dev-dist
 *.local
 .DS_Store
+.gjc/
+test-results/.last-run.json
+test-results/e2e-results.json
