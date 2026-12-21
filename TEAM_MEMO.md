@@ -5,10 +5,10 @@
 
 ## 결함 6건 체크리스트 (D가 생성·갱신, 담당자가 DONE 처리)
 
-- [상태: DONE] [담당: A] [파일: src/pages/ScanPage.tsx, src/lib/capture.ts] 결함1: 업로드 `source=upload` 3분류 반영 (commit bb7f3d2)
-- [상태: DONE] [담당: A] [파일: src/lib/capture.ts] 결함2: 긴 변 최대 1920px JPEG q=0.90 정규화, 최종 저장 Blob 해시 확인 (commit 76fe415)
-- [상태: DONE] [담당: A] [파일: src/pages/ScanPage.tsx] 결함3: onChange 직후 input value 초기화로 동일 파일 재선택 가능 (commit bb7f3d2)
-- [상태: DONE] [담당: B] [파일: src/pages/HistoryPage.tsx] 결함4: 디바운스 80ms 단축 및 레코드 로드 시 searchKey 사전 계산 완료 (commit 2bf233f)
+- [상태: DONE] [담당: A] [파일: src/pages/ScanPage.tsx, src/lib/capture.ts] 결함1: 업로드 `source=upload` 3분류 반영 (commit bb7f3d2) [검증: 통과] Playwright 동일 업로드 5회 저장 후 IndexedDB 복원 확인
+- [상태: DONE] [담당: A] [파일: src/lib/capture.ts] 결함2: 긴 변 최대 1920px JPEG q=0.90 정규화, 최종 저장 Blob 해시 확인 (commit 76fe415) [검증: 통과] prepareImage 상한·저장본 해시 코드 및 프로덕션 빌드 확인
+- [상태: DONE] [담당: A] [파일: src/pages/ScanPage.tsx] 결함3: onChange 직후 input value 초기화로 동일 파일 재선택 가능 (commit bb7f3d2) [검증: 통과] 같은 outbound-1.jpg 5회 연속 선택·저장 성공
+- [상태: DONE] [담당: B] [파일: src/pages/HistoryPage.tsx] 결함4: 초기 DOM 40건 제한+40건 더 보기, 검색 시 렌더 한도 초기화 (commit e9ffda9) [검증: 통과] 프로덕션 390×844·500건·20회 입력→결과 확인 p50 186.4ms/p95 192.6ms, 오버플로우 0px
 - [상태: DONE] [담당: C] [파일: src/pages/DisputePage.tsx] 결함5: 고객 사진 업로드 즉시 complaintSha256·고정 caseNo 영구 저장, 동일 recordId 재진입 시 재사용 확인 (commit 3a59561)
 - [상태: DONE] [담당: C] [파일: src/lib/pdf.ts] 결함6: PDF 저장본 기준 해시 문구·양측 해시 및 JPEG 2종+manifest.json 개별 다운로드 검증 패키지 구현 (commit 3a59561)
 
@@ -24,7 +24,7 @@
 
 ## 공지
 
-- [상태: OPEN] [담당: B] [파일: src/pages/HistoryPage.tsx, src/components/RecordCard.tsx] 결함4 재검증 실패: 프로덕션 Playwright 390×844, 500건 첫 검색 DOM 반영 555.6ms(목표 p95 ≤200ms). 500개 카드 전체 렌더 비용 제거(가상화/페이지 제한 등) 후 재작업 요청
+- [상태: DONE] [담당: B] [파일: src/pages/HistoryPage.tsx] 결함4 재작업 완료: 500개 카드 동시 렌더를 최신 40건 우선 렌더+더 보기로 변경; 프로덕션 390×844·500건·20회 p50 186.4ms/p95 192.6ms(목표 ≤200ms 통과), 초기 DOM 카드 40개, 오버플로우 0px (commit e9ffda9)
 - [상태: DONE] [담당: C] [파일: src/lib/caseNo.ts, src/pages/DisputePage.tsx] FR-12 caseNo 생성기를 순수 모듈 makeCaseNo로 분리·export하고 호출부 연결 완료; npm run build 통과
 - [상태: DONE] [담당: B] [파일: src/pages/HistoryPage.tsx] StorageHealth를 A의 getStorageHealth API로 연결해 TS2339 해소, npm run build 통과
 - [상태: DONE] [담당: A] [파일: src/types/record.ts] v3.1 스키마 반영 완료 — B/C 사용 가능 (commit d1707bb)
