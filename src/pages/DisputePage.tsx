@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ComparisonView from '../components/ComparisonView';
+import ConveyorInspection from '../components/ConveyorInspection';
 import Disclaimer from '../components/Disclaimer';
 import PdfSheet from '../components/PdfSheet';
 import { useToast } from '../components/Toast';
@@ -11,7 +12,8 @@ import { buildMail, copyText } from '../lib/mailTemplate';
 import { renderSheetToPdf } from '../lib/pdf';
 import { listRecords, saveDispute } from '../lib/storage';
 import { formatKst, formatKstDate, toKstIso } from '../lib/time';
-import { REASONS, REASON_LABEL, type DisputeReason, type OutboundRecord } from '../types/record';
+import { REASON_LABEL, type DisputeReason, type OutboundRecord } from '../types/record';
+import { INSPECTOR_IMG, TRACKS, TRACK_ORDER, trackOf } from '../lib/tracks';
 
 function useObjectUrl(blob: Blob | null): string | null {
   const [url, setUrl] = useState<string | null>(null);
@@ -29,6 +31,8 @@ function useObjectUrl(blob: Blob | null): string | null {
 
 export default function DisputePage() {
   const [params] = useSearchParams();
+  const autoDemo = params.get('demo') === 'conveyor';
+  const reportRef = useRef<HTMLElement>(null);
   const [records, setRecords] = useState<OutboundRecord[] | null>(null);
   const [recordId, setRecordId] = useState(params.get('record') ?? '');
   const [complaint, setComplaint] = useState<Blob | null>(null);
@@ -126,11 +130,31 @@ export default function DisputePage() {
     }
   };
 
+  const track = trackOf(reason);
+
+  const scrollToReport = () => {
+    window.setTimeout(() => reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
+
   const today = formatKstDate(toKstIso());
   const caseNo = record ? `C-${today.replaceAll('-', '')}-${record.hashShort.slice(0, 4).toUpperCase()}` : '';
 
   return (
     <div className="space-y-4 p-3 pb-6">
+      {/* 0. 1:1 정밀 대조 헤더 */}
+      <section className="flex items-center gap-3 rounded-xl bg-slate-900 p-3 text-white shadow-sm">
+        <img
+          src={INSPECTOR_IMG}
+          alt="검시관이 돋보기와 현미경으로 배달 음식 용기를 정밀 검사하는 일러스트"
+          className="h-[64px] w-[78px] shrink-0 rounded-lg object-cover object-[38%_45%] ring-1 ring-slate-600"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-[10.5px] font-bold tracking-wide text-orange-400">내음식값줘 · 1:1 정밀 대조</p>
+          <h1 className="mt-0.5 text-[14px] font-bold leading-snug">출고 원본과 고객 사진을 돋보기로 대조해 A4 소명서를 만듭니다</h1>
+          <p className="mt-0.5 text-[11px] leading-snug text-slate-300">이물질·사진 조작 의심은 특화 트랙, 누락·파손·취소는 일반 트랙으로 구분합니다.</p>
+        </div>
+      </section>
+
       {/* 1. 출고 원본 선택 + 고객 사진 */}
       <section className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
         <h2 className="text-sm font-bold">1. 출고 원본 · 고객 사진</h2>
@@ -191,20 +215,47 @@ export default function DisputePage() {
 
       {/* 3·4. 사유 + 메모 */}
       <section className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
-        <h2 className="text-sm font-bold">3. 사유</h2>
-        <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="사유">
-          {REASONS.map((r) => (
-            <button
-              key={r}
-              role="radio"
-              aria-checked={reason === r}
-              onClick={() => setReason(r)}
-              className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${reason === r ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-600'}`}
-            >
-              {REASON_LABEL[r]}
-            </button>
-          ))}
+        <h2 className="text-sm font-bold">3. 사유 <span className="font-normal text-slate-400">(적용 분야별 구분)</span></h2>
+        <div className="mt-2 space-y-2" role="radiogroup" aria-label="사유">
+          {TRACK_ORDER.map((tid) => {
+            const t = TRACKS[tid];
+            const active = track.id === tid;
+            const special = tid === 'specialized';
+            return (
+              <div
+                key={tid}
+                className={`rounded-lg border p-2.5 ${active ? (special ? 'border-orange-400 bg-orange-50' : 'border-sky-400 bg-sky-50') : 'border-slate-200 bg-slate-50'}`}
+              >
+                <p className="text-[12.5px] font-bold text-slate-800">
+                  <span className={special ? 'text-orange-600' : 'text-sky-700'}>{t.tag}</span> {t.title}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{t.scope}</p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {t.reasons.map((r) => (
+                    <button
+                      key={r}
+                      role="radio"
+                      aria-checked={reason === r}
+                      onClick={() => setReason(r)}
+                      className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${
+                        reason === r ? (special ? 'bg-orange-500 text-white' : 'bg-sky-600 text-white') : 'bg-white text-slate-600 ring-1 ring-slate-200'
+                      }`}
+                    >
+                      {REASON_LABEL[r]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
+        <p
+          className={`mt-2 rounded-lg px-3 py-2 text-[12.5px] font-bold ${track.id === 'specialized' ? 'bg-orange-100 text-orange-800' : 'bg-sky-100 text-sky-800'}`}
+          role="status"
+        >
+          선택된 적용 분야: {track.short}
+          <span className="block text-[11px] font-medium opacity-80">{track.focus}</span>
+        </p>
         <h2 className="mt-3 text-sm font-bold">
           4. 점주 메모 <span className="font-normal text-slate-400">(선택, 1줄)</span>
         </h2>
@@ -216,6 +267,9 @@ export default function DisputePage() {
           className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[14px]"
         />
       </section>
+
+      {/* 컨베이어 벨트 이물질 정밀 검사 연출 */}
+      <ConveyorInspection complaintUrl={complaintUrl} onReport={scrollToReport} autoDemo={autoDemo} />
 
       {/* 5. 외부 포렌식 Mock */}
       <section className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
@@ -230,7 +284,11 @@ export default function DisputePage() {
       </section>
 
       {/* 6. 출력 */}
-      <section className="space-y-2">
+      <section ref={reportRef} id="report-actions" className="scroll-mt-2 space-y-2 rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+        <h2 className="text-sm font-bold">6. 사장님 긴급 보고 · 소명서 생성</h2>
+        <p className="text-[12px] text-slate-600">
+          적용 분야: <b>{track.short}</b> — PDF와 5줄 메일 문구에 함께 표시됩니다.
+        </p>
         <button
           onClick={makePdf}
           disabled={!ready || busy}
