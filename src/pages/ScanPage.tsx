@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import PurposeBanner from '../components/PurposeBanner';
 import CameraFrame, { type CameraHandle, type CameraState } from '../components/CameraFrame';
 import { useToast } from '../components/Toast';
 import { fetchSample, saveOutbound } from '../lib/capture';
@@ -101,7 +102,8 @@ export default function ScanPage() {
 
   return (
     <div className="flex h-full flex-col">
-      {/* 상단 60%: 카메라 */}
+      <PurposeBanner />
+      {/* 카메라 */}
       <div className="relative min-h-0 flex-1 bg-black">
         {camState !== 'denied' ? (
           <CameraFrame ref={cam} onState={setCamState} />

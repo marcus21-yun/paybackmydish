@@ -63,10 +63,18 @@ export default function Layout() {
   return (
     <div className="mx-auto flex h-dvh max-w-md flex-col bg-slate-50">
       <header className="flex shrink-0 items-center justify-between gap-2 bg-slate-900 px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] text-white">
-        <button onClick={() => setModal('settings')} className="flex items-center gap-1.5 text-left" aria-label="설정">
-          <span className="text-[15px] font-bold leading-none">내음식값줘</span>
-          <span className="text-[11px] text-slate-400">⚙</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => setModal('settings')} className="flex items-center gap-1.5 text-left" aria-label="설정">
+            <span className="text-[15px] font-bold leading-none">내음식값줘</span>
+            <span className="text-[11px] text-slate-400">⚙</span>
+          </button>
+          <NavLink
+            to="/landing"
+            className="rounded-full bg-orange-500/20 px-2 py-0.5 text-[10.5px] font-bold text-orange-300 ring-1 ring-orange-400/40 hover:bg-orange-500/30"
+          >
+            🎬 소개 영상
+          </NavLink>
+        </div>
         <StatusBadges />
       </header>
 
