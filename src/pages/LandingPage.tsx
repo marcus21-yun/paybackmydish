@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { INSPECTOR_IMG, TRACKS } from '../lib/tracks';
 
-const HERO_VIDEO = `${import.meta.env.BASE_URL}videos/owner-to-doctor-hero.mp4`;
-const HERO_POSTER = `${import.meta.env.BASE_URL}images/owner-to-doctor-poster.jpg`;
+const HERO_VIDEO = `${import.meta.env.BASE_URL}videos/owner-to-doctor-hero-v2.mp4`;
+const HERO_POSTER = `${import.meta.env.BASE_URL}images/owner-to-doctor-poster-v2.jpg`;
 
 const STORY_STEPS = [
   {
