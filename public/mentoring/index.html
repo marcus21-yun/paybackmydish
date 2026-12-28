@@ -118,7 +118,15 @@ button{font-family:inherit}
 .key-band b{color:var(--coral);font-weight:800}
 
 /* ============ SLIDE 3 : SURVEY ============ */
-.survey-grid{display:grid;grid-template-columns:.82fr 1.28fr;gap:22px;flex:1;margin-top:22px;min-height:0}
+.survey-grid{display:grid;grid-template-columns:.82fr 1.28fr;gap:22px;flex:1;margin-top:20px;min-height:0}
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px;flex:0 0 auto}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px 9px;box-shadow:0 1px 0 rgba(24,24,27,.03)}
+.kpi .kv{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--coral)}
+.kpi .kv small{font-size:14px;font-weight:800;margin-left:1px}
+.kpi .kl{font-size:12.5px;font-weight:700;color:var(--slate);margin-top:5px;white-space:nowrap}
+.kpi .kl b{color:var(--ink);font-weight:800}
+.kpi.risk{background:#FFFBEB;border-color:#FDE68A}
+.kpi.risk .kv{color:#B45309}
 .sv-left{padding:26px 28px;display:flex;flex-direction:column}
 .sv-big{display:flex;align-items:baseline;gap:8px;margin-top:12px}
 .sv-big .n{font-weight:800;font-size:96px;line-height:1;letter-spacing:-.055em;color:var(--ink)}
@@ -298,7 +306,7 @@ body.is-mobile-body .deck{position:static;inset:auto;overflow:visible}
             <div class="pv-item"><span class="pv-step">2</span><div><b>악성 리뷰 게시중단 요청서</b><span>사진·시각·해시 기록을 근거로 요청서 자동 작성</span></div></div>
             <div class="pv-item"><span class="pv-step">3</span><div><b>증빙 자동화</b><span>촬영·대조·문서화 흐름을 그대로 확장</span></div></div>
           </div>
-          <div class="pv-note">설문 Q18에서 집계 시점 1순위로 올라온 확장 기능</div>
+          <div class="pv-note">Q18 응답자 11명 중 8명(72.7%)이 꼽은 1순위 확장 기능</div>
         </div>
       </div>
       <div class="key-band anim" style="--d:4">핵심 자산은 그대로 — <b>‘출고 원본 + 시각 + 해시’</b> 증빙 기록</div>
@@ -308,44 +316,50 @@ body.is-mobile-body .deck{position:static;inset:auto;overflow:visible}
     <section class="slide s-light" data-title="실제 설문 결과">
       <header class="shead anim" style="--d:0">
         <div>
-          <div class="kicker"><span class="n">03</span><span class="bar"></span><span>실제 설문 결과</span></div>
-          <h2 class="stitle">설문 14건 — 1순위는<br>악성 리뷰 게시중단 요청서</h2>
+          <div class="kicker"><span class="n">03</span><span class="bar"></span><span>최종 설문 결과</span></div>
+          <h2 class="stitle">설문 14건 — 1순위는 <span style="color:var(--coral)">악성 리뷰 게시중단 요청서</span></h2>
         </div>
-        <div class="hmeta">집계 기준 <b>12/28 06:16</b></div>
+        <div class="hmeta">최종 집계 <b>12/28 09:01</b></div>
       </header>
       <div class="survey-grid">
         <div class="card sv-left anim" style="--d:1">
-          <span class="chip chip-slate" style="align-self:flex-start">설문 응답</span>
-          <div class="sv-big"><span class="n">14</span><span class="u">건 수집</span></div>
-          <div class="sv-sub">12/28 06:16 기준</div>
+          <span class="chip chip-slate" style="align-self:flex-start">유효 응답 14건 · 트랩 14/14</span>
+          <div class="sv-big"><span class="n">14</span><span class="u">건 유효</span></div>
+          <div class="sv-sub">원본 14 · 제외 0 · 12/22~12/27</div>
           <div class="sv-meta">
-            <div><i></i>Q18 확장 기능 · 13건 집계 시점</div>
-            <div><i></i>집계 시점 1위 항목 8명</div>
+            <div><i></i>점주·가족·과거 경험 11/14 (78.6%)</div>
+            <div><i></i>최근 6개월 클레임 경험 12/14 (85.7%)</div>
+            <div><i></i>트랩 문항 통과 14/14 (100%)</div>
           </div>
         </div>
         <div class="card sv-right anim" style="--d:2">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
             <span class="chip chip-coral">Q18 · 확장 기능</span>
-            <span class="chip chip-slate">13건 집계 시점</span>
+            <span class="chip chip-slate">응답자 11명 기준 · 무응답 3명</span>
           </div>
-          <h3>집계 시점 1위 — <em>악성 리뷰 게시중단 요청서</em></h3>
+          <h3>1위 — <em>악성 리뷰 게시중단 요청서 자동 작성</em></h3>
           <div class="sv-stat">
-            <div class="val">8<small> / 13명</small></div>
+            <div class="val">8<small> / 11명 · 72.7%</small></div>
             <div class="rank">1위</div>
           </div>
           <div class="blocks" aria-hidden="true">
-            <i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk"></i><i class="blk"></i><i class="blk"></i><i class="blk"></i><i class="blk"></i>
+            <i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk on"></i><i class="blk"></i><i class="blk"></i><i class="blk"></i>
           </div>
-          <div class="sv-cap">Q18 응답 <b>13건 집계 시점</b> 기준 — 나머지 5명은 다른 항목을 선택했습니다.</div>
-          <div class="sv-other">
-            <span>설문 전체 14건</span><span>12/28 06:16 기준</span><span>집계 시점 1위</span>
-          </div>
+          <div class="sv-cap">Q18 응답자 <b>11명 기준 8/11 = 72.7%</b> — 전체 유효 14명 기준으로는 8명(57.1%), 3명은 문항 추가 전 제출로 무응답.<br>2위 이물·위생 증빙팩 6/11 (54.5%) · 3위 라이더·알바 분쟁 증빙 5/11 (45.5%)</div>
         </div>
       </div>
-      <div class="memo anim" style="--d:3">
+      <div class="kpi-row anim" style="--d:3">
+        <div class="kpi"><div class="kv">71.4<small>%</small></div><div class="kl">유료 수용 <b>10/14</b></div></div>
+        <div class="kpi"><div class="kv">50.0<small>%</small></div><div class="kl">건당 성공 수수료 <b>7/14</b></div></div>
+        <div class="kpi"><div class="kv">71.4<small>%</small></div><div class="kl">보험·지원 연계 긍정 <b>10/14</b></div></div>
+        <div class="kpi risk"><div class="kv">42.9<small>%</small></div><div class="kl">플랫폼 불신 <b>6/14</b></div></div>
+        <div class="kpi risk"><div class="kv">35.7<small>%</small></div><div class="kl">피크타임 촬영 불가 <b>5/14</b></div></div>
+        <div class="kpi"><div class="kv">42.9<small>%</small></div><div class="kl">6개월 손해 5만~20만 원 <b>6/14</b></div></div>
+      </div>
+      <div class="memo anim" style="--d:4">
         <span class="mtag">솔직한 메모</span>
-        <span class="mq">“수요는 있으나 유상 전환까지는 미지수”</span>
-        <span class="ms">관심의 신호는 확인 —<br>결제로 이어지는지는 아직 확인 전</span>
+        <span class="mq">“수요·결제 구조는 확인 — 관문은 플랫폼 소명 채택률”</span>
+        <span class="ms">가장 큰 불안 ‘플랫폼이 안 받아 줄 것 같다’ 42.9% (6/14)<br>표본 14건 · 월정액은 9,900원대 3/14가 상한</span>
       </div>
     </section>
 
