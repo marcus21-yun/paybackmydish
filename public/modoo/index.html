@@ -29,6 +29,9 @@ summary:after{content:'+';margin-left:auto;font:22px system-ui;color:#42624b}
 summary b{font-size:14px;color:#50734d;min-width:29px}
 details p{padding:0 18px;margin-bottom:18px;color:#36473f}
 a{color:#235e44;text-underline-offset:3px}
+h2{font-size:20px;margin:24px 0 12px}
+#pilot th{white-space:nowrap}
+#pilot td:last-child{text-align:left}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
 caption{text-align:left;font-weight:bold;font-size:20px;margin:0 0 12px}
 th,td{text-align:left;padding:12px 4px;border-bottom:1px solid #d4d6c9}
@@ -49,8 +52,9 @@ footer{margin:24px 0;color:#526256;font-size:14px}
 </div></header>
 <main class="wrap">
 <nav aria-label="심사 자료" hidden>
-<button aria-pressed="true" aria-controls="qa">핵심 질문 11</button>
+<button aria-pressed="true" aria-controls="qa">질문 11개</button>
 <button aria-pressed="false" aria-controls="market">시장과 매출</button>
+<button aria-pressed="false" aria-controls="pilot">1월 실증</button>
 </nav>
 <section id="qa" aria-label="핵심 질문">
 <details name="q" open><summary><b>Q1</b>점주는 어디서 돈을 잃나요?</summary>
@@ -97,6 +101,21 @@ footer{margin:24px 0;color:#526256;font-size:14px}
 <tr><td>9,900원</td><td>842명</td><td>2,526명</td></tr>
 </tbody></table>
 <aside>연간 결제액 목표를 1인당 월 구독료와 12개월로 나눈 뒤 올림했습니다. 세금·수수료 차감 전이며 설문 비율은 적용하지 않았습니다.</aside>
+</section>
+<section id="pilot" aria-label="1월 실증">
+<table>
+<caption>2027년 1월 · 점주 1~3곳 <small class="hyp">실증 계획</small></caption>
+<thead><tr><th>단계</th><th>점주가 할 일</th><th>기록할 값</th></tr></thead>
+<tbody>
+<tr><th>첫 주</th><td>같은 가상 누락 건을 기존 방식과 데모로 정리</td><td>준비 시간과 누락 항목</td></tr>
+<tr><th>다음 주</th><td>다른 주문을 혼자 촬영하고 다시 찾기</td><td>재사용 여부와 소요 시간</td></tr>
+<tr><th>월말</th><td>리뷰 요청서 시안 검토 후 월 9,900원 제안 평가</td><td>의향과 실제 거래 분리</td></tr>
+</tbody></table>
+<h2>다음 실험으로 넘어가는 조건</h2>
+<p>같은 점주가 30초 안에 주문을 다시 찾고, 다른 날에도 사용하고, 실제로 결제한 사례가 한 곳 이상이면 표본을 늘려 재검증합니다.</p>
+<p>재사용이 없으면 촬영 방식을 바꿉니다. 결제 기회를 제공했는데 순 결제가 없으면 이 가격의 구독 확대를 중단합니다. 결제 수단이 준비되지 않았다면 미검증으로 남깁니다.</p>
+<p>개인정보 노출이나 사진 파기 실패 시 즉시 실증을 멈춥니다.</p>
+<a href="../#/scan">출고 촬영 데모 열기</a>
 </section>
 <footer>2026.12.29 기준 · 내음식값줘 사업계획 v4.0</footer>
 </main>
