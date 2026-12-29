@@ -4,8 +4,7 @@ import { collectErrors, seedRecords } from './helpers';
 test('mobile upload, duplicate selection guard, empty order fallback, restore and delete', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/#/scan');
-  const notice = page.getByRole('button', { name: '확인했어요' });
-  if (await notice.isVisible()) await notice.click();
+  await page.getByRole('button', { name: '확인했어요' }).click({ timeout: 5000 });
   const input = page.locator('input[type=file]').first();
   for (let i = 0; i < 5; i++) {
     await input.setInputFiles('public/samples/outbound-1.jpg');
@@ -25,7 +24,7 @@ test('mobile upload, duplicate selection guard, empty order fallback, restore an
 
 test('large-image resize and rapid save-click fuzz do not duplicate or crash', async ({ page }) => {
   const errors = collectErrors(page); await page.goto('/#/scan');
-  const notice = page.getByRole('button', { name: '확인했어요' }); if (await notice.isVisible()) await notice.click();
+  await page.getByRole('button', { name: '확인했어요' }).click({ timeout: 5000 });
   const encoded = await page.evaluate(() => {
     const canvas = document.createElement('canvas'); canvas.width = 3024; canvas.height = 4032;
     const ctx = canvas.getContext('2d')!; ctx.fillStyle = '#e87524'; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -73,7 +72,7 @@ test('dispute empty state, reduced motion and desktop overflow gates', async ({ 
 test('complete dispute, persist case, generate PDF, copy five lines and capture mobile QA', async ({ page, context }) => {
   const errors = collectErrors(page); await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/#/dispute');
-  const notice = page.getByRole('button', { name: '확인했어요' }); if (await notice.isVisible()) await notice.click();
+  await page.getByRole('button', { name: '확인했어요' }).click({ timeout: 5000 });
   await page.getByRole('button', { name: '샘플 출고 원본 불러오기' }).click();
   await expect(page.getByRole('combobox', { name: '출고 기록 선택' })).toBeVisible();
   await page.getByRole('button', { name: '샘플 고객 사진' }).click();

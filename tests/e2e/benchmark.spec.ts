@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 const p95 = (values: number[]) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * 0.95) - 1];
 
 test('production upload-save and PDF benchmark', async ({ page }, testInfo) => {
-  await page.goto('/#/scan'); const notice = page.getByRole('button', { name: '확인했어요' }); if (await notice.isVisible()) await notice.click();
+  await page.goto('/#/scan');
+  await page.getByRole('button', { name: '확인했어요' }).click({ timeout: 5000 });
   const input = page.locator('input[type=file]').first(); const uploadMs: number[] = [];
   for (let i = 0; i < 5; i++) {
     const started = performance.now(); await input.setInputFiles('public/samples/outbound-1.jpg');
