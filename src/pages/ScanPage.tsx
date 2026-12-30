@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PurposeBanner from '../components/PurposeBanner';
+import { PersistentDisclaimer } from '../components/Disclaimer';
 import CameraFrame, { type CameraHandle, type CameraState } from '../components/CameraFrame';
 import { useToast } from '../components/Toast';
 import { applyMasks, fetchSample, prepareImage, savePreparedOutbound, type MaskRect, type PreparedImage } from '../lib/capture';
@@ -28,7 +29,7 @@ function MaskEditor({ pending, onCancel, onSave }: { pending: Pending; onCancel(
   };
   const rect = (a: { x: number; y: number }, b: { x: number; y: number }): MaskRect => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) });
   return <div className="absolute inset-0 z-40 flex flex-col bg-slate-950/95 p-3 text-white" role="dialog" aria-label="영수증 개인정보 가리기">
-    <div className="mb-2 flex items-center justify-between"><div><b className="text-sm">영수증 개인정보 가리기</b><p className="text-[11px] text-slate-300">이름·전화·주소를 드래그해 검정 블록으로 덮으세요.</p></div><button onClick={onCancel} className="rounded bg-slate-700 px-2 py-1 text-xs">취소</button></div>
+    <div className="mb-2 flex items-center justify-between"><div><b className="text-sm">영수증 개인정보 가리기</b><p className="text-[11px] text-slate-300">이름·전화·주소를 드래그해 검정 블록으로 덮으세요.</p></div><button onClick={onCancel} className="inline-flex min-h-11 items-center rounded-lg bg-slate-700 px-3 text-xs font-bold">취소</button></div>
     <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-black" style={{ touchAction: 'none' }}
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); const p = point(e); setStart(p); setDraft({ ...p, width: 0, height: 0 }); }}
       onPointerMove={(e) => { if (start) setDraft(rect(start, point(e))); }}
@@ -37,10 +38,10 @@ function MaskEditor({ pending, onCancel, onSave }: { pending: Pending; onCancel(
       {[...masks, ...(draft ? [draft] : [])].map((m, i) => <span key={i} className="absolute bg-black" style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%`, width: `${m.width * 100}%`, height: `${m.height * 100}%` }} />)}
     </div>
     <div className="mt-2 grid grid-cols-4 gap-2 text-xs font-bold">
-      <button onClick={() => setMasks((v) => v.slice(0, -1))} disabled={!masks.length} className="rounded-lg bg-slate-700 py-2 disabled:opacity-40">되돌리기</button>
-      <button onClick={() => setMasks([])} disabled={!masks.length} className="rounded-lg bg-slate-700 py-2 disabled:opacity-40">전체 초기화</button>
-      <button onClick={() => onSave([])} className="rounded-lg bg-slate-600 py-2">가림 없이 저장</button>
-      <button onClick={() => onSave(masks)} disabled={!masks.length} className="rounded-lg bg-orange-500 py-2 disabled:opacity-40">{masks.length}곳 적용</button>
+      <button onClick={() => setMasks((v) => v.slice(0, -1))} disabled={!masks.length} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-700 px-1 py-2 leading-tight disabled:opacity-40">되돌리기</button>
+      <button onClick={() => setMasks([])} disabled={!masks.length} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-700 px-1 py-2 leading-tight disabled:opacity-40">전체 초기화</button>
+      <button onClick={() => onSave([])} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-600 px-1 py-2 leading-tight">가림 없이 저장</button>
+      <button onClick={() => onSave(masks)} disabled={!masks.length} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-orange-500 px-1 py-2 leading-tight disabled:opacity-40">{masks.length}곳 적용</button>
     </div>
   </div>;
 }
@@ -100,15 +101,15 @@ export default function ScanPage() {
       <span className="rounded-full bg-emerald-600 px-2 py-1">오늘 {today}건 보호</span><span className="rounded-full bg-orange-500 px-2 py-1">🔥 {combo} 콤보</span>
       <span className={`rounded-full px-2 py-1 ${health?.warning || health?.persisted === false ? 'bg-amber-600' : 'bg-slate-700'}`}>{storageLabel}</span>
       <span className={`rounded-full px-2 py-1 ${wake === 'active' ? 'bg-sky-600' : 'bg-amber-600'}`}>{wake === 'active' ? '화면 꺼짐 방지' : '화면 자동 꺼짐 주의'}</span>
-      <button onClick={() => { setSoundOn((v) => !v); soundRef.current ??= createScanSound(); }} className="rounded-full bg-slate-700 px-2 py-1">소리 {soundOn ? 'ON' : 'OFF'}</button>
     </div>
-    <div className="relative min-h-0 flex-1 bg-black">{camState !== 'denied' ? <CameraFrame ref={cam} onState={setCamState} /> : <div className="flex h-full flex-col items-center justify-center gap-3 bg-slate-800 p-6 text-center text-slate-100"><b>카메라를 사용할 수 없습니다</b><button onClick={() => fileRef.current?.click()} className="rounded-lg bg-white px-3 py-2 text-sm font-bold text-slate-900">사진 올리기</button><button onClick={loadSample} className="rounded-lg bg-orange-500 px-3 py-2 text-sm font-bold">샘플 사진</button></div>}
+    <div className="relative min-h-0 flex-1 bg-black">{camState !== 'denied' ? <CameraFrame ref={cam} onState={setCamState} /> : <div className="flex h-full flex-col items-center justify-center gap-3 bg-slate-800 p-6 text-center text-slate-100"><b>카메라를 사용할 수 없습니다</b><button onClick={() => fileRef.current?.click()} className="inline-flex min-h-11 items-center rounded-lg bg-white px-3 text-sm font-bold text-slate-900">사진 올리기</button><button onClick={loadSample} className="inline-flex min-h-11 items-center rounded-lg bg-orange-500 px-3 text-sm font-bold">샘플 사진</button></div>}
       {feedback && <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden"><div className="pb-scanline absolute inset-y-0 w-1 bg-orange-400 shadow-[0_0_18px_6px_rgba(251,146,60,.8)]" style={{ animationDuration: '400ms' }}/><div className="absolute inset-0 animate-pulse bg-white/40 motion-reduce:animate-none"/><div className="pb-pop absolute inset-0 flex items-center justify-center"><span className="-rotate-6 rounded-lg border-4 border-emerald-300 bg-emerald-700/90 px-5 py-3 text-xl font-black text-white shadow-xl">방어 완료!</span></div></div>}
     </div>
-    <div className="shrink-0 space-y-2 bg-white px-3 py-2"><div className="flex gap-2"><input value={orderNo} onChange={(e) => setOrderNo(e.target.value)} placeholder="주문번호 (비우면 임시번호)" className="min-w-0 flex-1 rounded-lg border px-3 py-2"/><button onClick={() => setAuto((v) => !v)} className={`rounded-lg px-3 text-xs font-bold ${auto ? 'bg-orange-500 text-white' : 'bg-slate-100'}`}>자동 {auto ? 'ON' : 'OFF'}</button></div>
-      <div className="flex items-center justify-center gap-3"><button onClick={() => fileRef.current?.click()} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold">사진 올리기</button><button onClick={() => void shoot()} disabled={camState !== 'ready' || busy} className="pb-pulse h-[66px] w-[66px] rounded-full border-4 border-slate-300 bg-orange-500 text-sm font-bold text-white disabled:bg-slate-300 motion-reduce:animate-none">{busy ? '처리 중' : '촬영'}</button><button onClick={loadSample} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold">샘플</button></div>
-      {last && <div className="flex items-center gap-2 text-[11px]"><Link to="/history" className="min-w-0 flex-1 truncate">방금 저장 · <b>{last.orderNo}</b> · {last.hashShort} → 기록 보기</Link><button onClick={() => void setRecordPin(last.id, !last.pinned, 14).then(setLast)} className={`rounded px-2 py-1 font-bold ${last.pinned ? 'bg-orange-500 text-white' : 'bg-slate-100'}`}>{last.pinned ? '분쟁 보존 D-14' : '분쟁 보존(Pin)'}</button></div>}
-      <button onClick={() => setShowNotice((v) => !v)} className="flex w-full justify-between rounded-lg bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800"><span>영수증 개인정보 가림 권장</span><span>{showNotice ? '▲' : '▼'}</span></button>{showNotice && <p className="text-[11px] text-slate-600">고객 이름·연락처·주소를 가린 후 저장하세요. 기본 7일 후 자동 삭제됩니다.</p>}
+    <div className="shrink-0 space-y-2 bg-white px-3 py-2"><div className="flex gap-2"><input value={orderNo} onChange={(e) => setOrderNo(e.target.value)} placeholder="주문번호 (비우면 임시번호)" className="min-h-11 min-w-0 flex-1 rounded-lg border px-3 py-2"/><button onClick={() => setAuto((v) => !v)} className={`min-h-11 rounded-lg px-3 text-xs font-bold ${auto ? 'bg-orange-500 text-white' : 'bg-slate-100'}`}>자동 {auto ? 'ON' : 'OFF'}</button></div>
+      <div className="flex items-center justify-center gap-2.5"><button onClick={() => fileRef.current?.click()} className="inline-flex min-h-11 items-center rounded-lg bg-slate-100 px-3 text-xs font-bold">사진 올리기</button><button onClick={() => void shoot()} disabled={camState !== 'ready' || busy} className="pb-pulse h-[66px] w-[66px] rounded-full border-4 border-slate-300 bg-orange-500 text-sm font-bold text-white disabled:bg-slate-300 motion-reduce:animate-none">{busy ? '처리 중' : '촬영'}</button><button onClick={loadSample} className="inline-flex min-h-11 items-center rounded-lg bg-slate-100 px-3 text-xs font-bold">샘플</button><button onClick={() => { setSoundOn((v) => !v); soundRef.current ??= createScanSound(); }} aria-pressed={soundOn} aria-label={soundOn ? '촬영 소리 끄기' : '촬영 소리 켜기'} className={`inline-flex min-h-11 items-center rounded-lg px-3 text-xs font-bold ${soundOn ? 'bg-orange-500 text-white' : 'bg-slate-100'}`}>{soundOn ? '🔊' : '🔇'} 소리 {soundOn ? 'ON' : 'OFF'}</button></div>
+      {last && <div className="flex items-center gap-2 text-[11px]"><Link to="/history" className="inline-flex min-h-11 min-w-0 flex-1 items-center truncate">방금 저장 · <b>{last.orderNo}</b> · {last.hashShort} → 기록 보기</Link><button onClick={() => void setRecordPin(last.id, !last.pinned, 14).then(setLast)} className={`min-h-11 shrink-0 rounded px-3 font-bold ${last.pinned ? 'bg-orange-500 text-white' : 'bg-slate-100'}`}>{last.pinned ? '분쟁 보존 D-14' : '분쟁 보존(Pin)'}</button></div>}
+      <button onClick={() => setShowNotice((v) => !v)} className="flex min-h-11 w-full items-center justify-between rounded-lg bg-amber-50 px-3 text-[11px] font-bold text-amber-800"><span>영수증 개인정보 가림 권장</span><span>{showNotice ? '▲' : '▼'}</span></button>{showNotice && <p className="text-[11px] text-slate-600">고객 이름·연락처·주소를 가린 후 저장하세요. 기본 7일 후 자동 삭제됩니다.</p>}
+      <PersistentDisclaimer />
     </div>
     <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; fromFile(f); }}/>
     {pending && <MaskEditor pending={pending} onCancel={() => setPending(null)} onSave={(m) => void savePending(m)}/>} {toast}

@@ -37,10 +37,17 @@ body,
 }
 body {
   font-family: var(--font-sans);
-  background: #f1f5f9;
+  background: #e6ecf3;
   color: #0f172a;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+}
+@media (min-width: 1024px) {
+  body {
+    background:
+      radial-gradient(1100px 560px at 50% 0%, #f8fafc 0%, rgba(248, 250, 252, 0) 70%),
+      linear-gradient(180deg, #dce5ee 0%, #e9eef4 100%);
+  }
 }
 button {
   touch-action: manipulation;

@@ -61,7 +61,7 @@ export default function LandingPage() {
       {/* 상단 고정 네비게이션 */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/landing" className="flex items-center gap-2">
+          <Link to="/landing" className="flex min-h-11 items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500 text-base font-black text-white shadow-sm shadow-orange-500/30">
               🔬
             </span>
@@ -78,13 +78,13 @@ export default function LandingPage() {
           <nav className="flex items-center gap-2" aria-label="주요 이동">
             <Link
               to="/dispute?demo=conveyor"
-              className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
+              className="inline-flex min-h-11 items-center rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-semibold text-slate-100 transition hover:bg-white/10"
             >
               검시 시연
             </Link>
             <Link
               to="/scan"
-              className="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-orange-500/30 transition hover:bg-orange-400"
+              className="inline-flex min-h-11 items-center rounded-lg bg-orange-500 px-3 text-xs font-bold text-white shadow-sm shadow-orange-500/30 transition hover:bg-orange-400"
             >
               출고 촬영
             </Link>
@@ -138,14 +138,14 @@ export default function LandingPage() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
                 to="/scan"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-400 active:bg-orange-600"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-400 active:bg-orange-600"
               >
                 <span>📷</span>
                 <span>지금 바로 출고 촬영하기</span>
               </Link>
               <Link
                 to="/dispute?demo=conveyor"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/35 bg-slate-900/70 px-5 py-3.5 text-sm font-bold text-cyan-100 backdrop-blur-md transition hover:bg-slate-800/80"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-cyan-300/35 bg-slate-900/70 px-5 py-3.5 text-sm font-bold text-cyan-100 backdrop-blur-md transition hover:bg-slate-800/80"
               >
                 <span>🔬</span>
                 <span>컨베이어 이물질 검시 시연</span>
@@ -173,7 +173,7 @@ export default function LandingPage() {
             onClick={togglePlay}
             aria-pressed={!playing}
             aria-label={playing ? '배경 영상 일시정지' : '배경 영상 재생'}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-slate-900"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-slate-900"
           >
             <span>{playing ? '⏸' : '▶'}</span>
             <span>{playing ? '일시정지' : '재생'}</span>
@@ -183,7 +183,7 @@ export default function LandingPage() {
             onClick={toggleMute}
             aria-pressed={!muted}
             aria-label={muted ? '영상 소리 켜기' : '영상 음소거'}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-slate-900"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-slate-900"
           >
             <span>{muted ? '🔇' : '🔊'}</span>
             <span>{muted ? '음소거' : '소리 켜짐'}</span>
@@ -263,7 +263,7 @@ export default function LandingPage() {
               <div className="mt-5">
                 <Link
                   to="/dispute?demo=conveyor"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-orange-300 hover:text-orange-200"
+                  className="inline-flex min-h-11 items-center gap-1.5 py-2 text-sm font-bold text-orange-300 hover:text-orange-200"
                 >
                   <span>컨베이어 이물질 검시 시연해 보기</span>
                   <span aria-hidden="true">→</span>
@@ -286,7 +286,7 @@ export default function LandingPage() {
               <div className="mt-5">
                 <Link
                   to="/scan"
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-300 hover:text-sky-200"
+                  className="inline-flex min-h-11 items-center gap-1.5 py-2 text-sm font-bold text-sky-300 hover:text-sky-200"
                 >
                   <span>출고 원본 촬영 바로 시작하기</span>
                   <span aria-hidden="true">→</span>
@@ -310,14 +310,14 @@ export default function LandingPage() {
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               to="/scan"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-400"
             >
               <span>📷</span>
               <span>지금 바로 출고 촬영하기</span>
             </Link>
             <Link
               to="/dispute?demo=conveyor"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
             >
               <span>🔬</span>
               <span>컨베이어 이물질 검시 시연</span>

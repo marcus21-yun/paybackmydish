@@ -35,7 +35,9 @@ export default function RecordCard({ record, onOpen, onDispute, removing = false
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-start justify-between gap-2">
-            <button onClick={onOpen} className="min-w-0 truncate text-left text-[15px] font-extrabold tracking-tight">{record.orderNo}</button>
+            <button onClick={onOpen} className="flex min-h-11 min-w-0 items-center text-left text-[15px] font-extrabold tracking-tight">
+              <span className="truncate">{record.orderNo}</span>
+            </button>
             <span className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-black ${urgent ? 'bg-red-500 text-white' : 'bg-emerald-400 text-emerald-950'}`}>{d}</span>
           </div>
           <p className="mt-0.5 truncate text-[11px] text-slate-400">{formatKst(record.capturedAt)}</p>
@@ -58,8 +60,8 @@ export default function RecordCard({ record, onOpen, onDispute, removing = false
           <div className={`h-full rounded-full transition-[width] ${urgent ? 'bg-red-500' : 'bg-emerald-400'}`} style={{ width: `${gauge}%` }} />
         </div>
         <div className="mt-2 flex gap-2">
-          <button onClick={onOpen} className="min-w-0 flex-1 rounded-lg bg-white/10 px-2 py-2 text-[11px] font-extrabold ring-1 ring-white/15">상세 보기</button>
-          <button onClick={onDispute} className="min-w-0 flex-[1.45] rounded-lg bg-orange-500 px-2 py-2 text-[11px] font-extrabold text-white active:bg-orange-600">소명 PDF 만들기</button>
+          <button onClick={onOpen} className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-white/10 px-2 text-[11px] font-extrabold ring-1 ring-white/15">상세 보기</button>
+          <button onClick={onDispute} className="inline-flex min-h-11 min-w-0 flex-[1.45] items-center justify-center rounded-lg bg-orange-500 px-2 text-[11px] font-extrabold text-white active:bg-orange-600">소명 PDF 만들기</button>
         </div>
       </div>
     </article>

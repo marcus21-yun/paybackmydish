@@ -44,7 +44,7 @@ export default function PurposeBanner() {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden text-left text-[10.5px] font-bold"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-1 overflow-hidden text-left text-[10.5px] font-bold"
         >
           <span className="shrink-0 rounded-md bg-orange-500/20 px-1.5 py-0.5 text-orange-300 ring-1 ring-orange-500/50">
             특화 · 이물질/조작 의심
@@ -56,7 +56,7 @@ export default function PurposeBanner() {
         </button>
         <Link
           to="/dispute?demo=conveyor"
-          className="shrink-0 rounded-md bg-white/10 px-2 py-0.5 text-[10.5px] font-bold text-white ring-1 ring-white/20"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-md bg-white/10 px-2.5 text-[10.5px] font-bold text-white ring-1 ring-white/20"
         >
           🔬 검시 시연
         </Link>
