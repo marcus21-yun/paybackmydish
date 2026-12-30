@@ -33,8 +33,10 @@ h1{margin:0 0 10px;font-size:clamp(26px,6vw,34px);line-height:1.25;letter-spacin
 .banner strong{color:#fff}
 .sample-btn{display:block;width:100%;margin:16px 0 0;min-height:56px;border:0;border-radius:14px;background:#f59e0b;color:#1c1406;font-size:20px;font-weight:800}
 .sample-btn:hover{background:#fbbf24}
-.steps{display:flex;gap:8px;margin:18px 0 12px}
-.steps span{flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:#e7e2d2;color:var(--muted);font-size:15px;font-weight:800}
+.sample-btn[hidden],.reset-btn[hidden]{display:none}
+.reset-btn{display:block;width:100%;margin:0 0 12px;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:800;font-size:17px}
+.steps{display:flex;gap:8px;margin:18px 0 12px;align-items:stretch}
+.steps span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 6px;border-radius:10px;background:#e7e2d2;color:var(--muted);font-size:15px;font-weight:800;min-height:48px}
 .steps span[aria-current="step"]{background:var(--ink);color:#fff}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:0 0 14px}
 h2{margin:0 0 12px;font-size:22px;line-height:1.3}
@@ -79,15 +81,15 @@ textarea{min-height:140px;resize:vertical}
 .print-only{display:none}
 #print-sheet{background:#fff;color:#111;padding:0}
 #print-sheet h1{font-size:22px;margin:0 0 8px;color:#111}
-#print-sheet h2{font-size:16px;margin:14px 0 6px;border-bottom:1px solid #222;padding-bottom:4px}
-#print-sheet p,#print-sheet li,#print-sheet td,#print-sheet th{font-size:12.5px;line-height:1.45;color:#111}
-#print-sheet table{width:100%;border-collapse:collapse;margin:8px 0}
-#print-sheet th,#print-sheet td{border:1px solid #444;padding:5px 6px;text-align:left;vertical-align:top}
-#print-sheet .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-#print-sheet .thumbs figure{margin:0;border:1px solid #444;padding:4px}
-#print-sheet .thumbs img{width:100%;height:110px;object-fit:contain;background:#f3f1ea}
-#print-sheet .thumbs figcaption{font-size:11px;margin-top:4px}
-#print-sheet .foot{margin-top:14px;padding-top:8px;border-top:2px solid #111;font-size:12px;font-weight:700}
+#print-sheet h2{font-size:15px;margin:10px 0 4px;border-bottom:1px solid #222;padding-bottom:3px}
+#print-sheet p,#print-sheet li,#print-sheet td,#print-sheet th{font-size:12px;line-height:1.4;color:#111}
+#print-sheet table{width:100%;border-collapse:collapse;margin:6px 0}
+#print-sheet th,#print-sheet td{border:1px solid #444;padding:4px 6px;text-align:left;vertical-align:top}
+#print-sheet .thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+#print-sheet .thumbs figure{margin:0;border:1px solid #444;padding:3px}
+#print-sheet .thumbs img{width:100%;height:72px;object-fit:contain;background:#f3f1ea}
+#print-sheet .thumbs figcaption{font-size:11px;margin-top:2px;text-align:center}
+#print-sheet .foot{margin-top:10px;padding-top:6px;border-top:2px solid #111;font-size:11.5px;font-weight:700}
 @media (min-width:720px){
   .row2{grid-template-columns:1fr 1fr}
   .wrap{padding:20px 20px 56px}
@@ -98,7 +100,7 @@ textarea{min-height:140px;resize:vertical}
   .no-print,header.app,.skip{display:none!important}
   .print-only{display:block!important}
   .wrap{max-width:none;padding:0}
-  #print-sheet .thumbs img{height:118px}
+  #print-sheet .thumbs img{height:68px}
 }
 </style>
 </head>
@@ -118,9 +120,10 @@ textarea{min-height:140px;resize:vertical}
   <p class="sample-flag" id="sample-flag">예시 사건입니다. 가게명·주문번호·리뷰는 가상입니다. 실제 제출 전에 우리 가게 내용으로 바꿔 주세요.</p>
   <div class="steps" role="list">
     <span role="listitem" id="step-ind-1" aria-current="step">1 사건 정보</span>
-    <span role="listitem" id="step-ind-2">2 증빙 타임라인</span>
+    <span role="listitem" id="step-ind-2">2 증빙</span>
     <span role="listitem" id="step-ind-3">3 요청서·PDF</span>
   </div>
+  <button type="button" class="reset-btn" id="btn-reset">처음부터 다시 작성</button>
 
   <section class="card" id="step-1" aria-labelledby="h-step1">
     <h2 id="h-step1">1단계 · 사건 정보 30초 입력</h2>
@@ -155,8 +158,8 @@ textarea{min-height:140px;resize:vertical}
       </div>
       <div>
         <label for="order-no">주문번호 (선택)</label>
-        <input type="text" id="order-no" maxlength="40" placeholder="일부만 남겨 가리기 권장" autocomplete="off">
-        <p class="hint">주문번호는 선택입니다. 제출 전에는 앞·뒤 일부만 남기고 가리는 것을 권장합니다.</p>
+        <input type="text" id="order-no" maxlength="40" placeholder="주문번호를 적으면 요청서에 그대로 들어갑니다. 제출 전에 앞·뒤 일부만 남기고 직접 가려 주세요." autocomplete="off">
+        <p class="hint">주문번호를 적으면 요청서에 그대로 들어갑니다. 제출 전에 앞·뒤 일부만 남기고 직접 가려 주세요.</p>
       </div>
     </div>
 
@@ -204,6 +207,7 @@ textarea{min-height:140px;resize:vertical}
     <p class="hint">아래 문구는 사장님이 플랫폼에 직접 붙여 넣는 제출용 정리 초안입니다. 처리 여부는 플랫폼이 정합니다.</p>
     <h3>① 게시중단·재검토 요청서</h3>
     <div class="letter" id="letter" tabindex="0"></div>
+    <p class="privacy">고객 실명·주소·전화번호가 보이면 제출 전 가려 주세요.</p>
     <div class="actions">
       <button type="button" class="btn btn-primary" id="btn-copy">요청서 1탭 복사</button>
       <button type="button" class="btn btn-accent" id="btn-print">A4 요약 인쇄·PDF 저장</button>
@@ -323,11 +327,34 @@ textarea{min-height:140px;resize:vertical}
     }
     return p;
   }
-  function maskOrder(raw) {
+  function orderText(raw) {
     var s = (raw || '').trim();
-    if (!s) return '미기재(선택 항목)';
-    if (s.length <= 4) return s.charAt(0) + '***';
-    return s.slice(0, 2) + '-****-' + s.slice(-2);
+    return s || '미기재(선택 항목)';
+  }
+  function clipPrintReview(text) {
+    var s = (text || '').trim();
+    if (s.length <= 300) return s;
+    return s.slice(0, 300) + '… (전문은 요청서 참조)';
+  }
+  function hasDraft() {
+    return !!(
+      selected('platform') || selected('kind') || $('occurred').value ||
+      $('order-no').value.trim() || $('store').value.trim() || $('review').value.trim() ||
+      $('rebuttal').value.trim() || $('platform-other').value.trim() ||
+      factsChecked().length || photos.length
+    );
+  }
+  function isSamplePhoto(photo) {
+    return String(photo.caption || '').indexOf('(가상 샘플)') !== -1;
+  }
+  function removeSamplePhotos() {
+    var kept = [];
+    photos.forEach(function (p) {
+      if (isSamplePhoto(p)) {
+        if (p.url) URL.revokeObjectURL(p.url);
+      } else kept.push(p);
+    });
+    photos = kept;
   }
 
   function showStep(n) {
@@ -337,7 +364,29 @@ textarea{min-height:140px;resize:vertical}
       if (i === n) ind.setAttribute('aria-current', 'step');
       else ind.removeAttribute('aria-current');
     });
+    $('btn-sample').hidden = n !== 1;
     window.scrollTo(0, 0);
+  }
+
+  function resetAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="radio"], input[type="checkbox"]'), function (el) {
+      el.checked = false;
+    });
+    ['platform-other', 'occurred', 'order-no', 'store', 'review', 'rebuttal'].forEach(function (id) {
+      $(id).value = '';
+    });
+    $('platform-other-wrap').hidden = true;
+    $('photos').value = '';
+    revokeAll();
+    $('err-1').textContent = '';
+    $('err-2').textContent = '';
+    $('copy-status').textContent = '';
+    $('letter').textContent = '';
+    $('sample-flag').classList.remove('on');
+    sampleMode = false;
+    updateReviewCount();
+    renderTimeline('timeline', true);
+    showStep(1);
   }
 
   function updateReviewCount() {
@@ -485,7 +534,7 @@ textarea{min-height:140px;resize:vertical}
     lines.push('- 문의 창구: ' + voice.where);
     lines.push('- 유형(점주 선택): ' + kind);
     lines.push('- 발생 일시: ' + formatWhen($('occurred').value));
-    lines.push('- 주문번호: ' + maskOrder($('order-no').value) + ' (일부 가림 표기)');
+    lines.push('- 주문번호: ' + orderText($('order-no').value));
     lines.push('- 가게명: ' + store);
     lines.push('- 원문:');
     lines.push(review || '(원문 없음)');
@@ -516,10 +565,10 @@ textarea{min-height:140px;resize:vertical}
     $('p-platform').textContent = platformName() || '미선택';
     $('p-kind').textContent = selected('kind') || '미선택';
     $('p-when').textContent = formatWhen($('occurred').value);
-    $('p-order').textContent = maskOrder($('order-no').value);
+    $('p-order').textContent = orderText($('order-no').value);
     $('p-store').textContent = $('store').value.trim() || '미기재';
     $('p-purpose').textContent = '확인한 사실과 다른 게시 또는 부당한 요구로 보여, 게시중단 또는 블라인드 재검토를 요청합니다. 최종 조치는 플랫폼이 정합니다.';
-    $('p-review').textContent = $('review').value.trim();
+    $('p-review').textContent = clipPrintReview($('review').value);
     var facts = factsChecked();
     $('p-facts').textContent = (facts.length ? facts.join(', ') : '체크 항목 없음') + ' / 한 줄 사실: ' + ($('rebuttal').value.trim() || '미기재');
     var rows = sortedPhotos();
@@ -534,7 +583,7 @@ textarea{min-height:140px;resize:vertical}
       img.src = p.url;
       img.alt = '증빙 ' + (i + 1);
       var cap = document.createElement('figcaption');
-      cap.textContent = '[' + formatPhotoWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음');
+      cap.textContent = String(i + 1);
       fig.appendChild(img);
       fig.appendChild(cap);
       thumbs.appendChild(fig);
@@ -576,7 +625,7 @@ textarea{min-height:140px;resize:vertical}
     when.setDate(when.getDate() - 1);
     when.setHours(19, 12, 0, 0);
     $('occurred').value = toLocalInput(when);
-    $('order-no').value = 'BG****4821';
+    $('order-no').value = 'BG-****-4821';
     $('store').value = '온기 분식 (가상)';
     $('review').value = '떡볶이가 상해서 배탈이 났다고 적혀 있습니다. 환불해 달라고 하며 가게를 다시는 이용하지 않겠다고 합니다. 사진에는 다른 집 음식으로 보이는 장면이 있습니다.';
     updateReviewCount();
@@ -618,19 +667,41 @@ textarea{min-height:140px;resize:vertical}
   });
   $('photos').addEventListener('change', function (ev) {
     var files = Array.prototype.slice.call(ev.target.files || []);
-    files.forEach(function (file) { addPhotoFile(file); });
     ev.target.value = '';
-    if (photos.length > MAX_PHOTOS) photos = photos.slice(0, MAX_PHOTOS);
+    if (sampleMode || photos.some(isSamplePhoto)) {
+      removeSamplePhotos();
+      sampleMode = false;
+      $('sample-flag').classList.remove('on');
+    }
+    var rejectedNonImage = 0;
+    var rejectedLimit = 0;
+    files.forEach(function (file) {
+      if (!file || !/^image\//.test(file.type)) {
+        rejectedNonImage += 1;
+        return;
+      }
+      if (photos.length >= MAX_PHOTOS) {
+        rejectedLimit += 1;
+        return;
+      }
+      addPhotoFile(file);
+    });
     renderTimeline('timeline', true);
-    if (files.length && photos.length >= MAX_PHOTOS) $('err-2').textContent = '사진은 최대 5장까지 붙일 수 있습니다.';
-    else $('err-2').textContent = '';
+    var msgs = [];
+    if (rejectedNonImage) msgs.push('이미지 파일만 붙일 수 있습니다.');
+    if (rejectedLimit) msgs.push('사진은 최대 5장까지 붙일 수 있습니다. ' + rejectedLimit + '장은 추가되지 않았습니다.');
+    $('err-2').textContent = msgs.join(' ');
   });
   $('btn-copy').addEventListener('click', copyLetter);
   $('btn-print').addEventListener('click', function () {
     fillPrintSheet();
     window.print();
   });
-  $('btn-sample').addEventListener('click', function () { fillSample(); });
+  $('btn-sample').addEventListener('click', function () {
+    if (hasDraft() && !window.confirm('입력한 내용이 예시로 바뀝니다. 붙여 둔 사진도 사라집니다. 계속할까요?')) return;
+    fillSample();
+  });
+  $('btn-reset').addEventListener('click', function () { resetAll(); });
   if (BETA_FEEDBACK_FORM_URL) {
     $('btn-feedback').disabled = false;
     $('feedback-hint').textContent = '버튼을 누르면 외부 피드백 양식이 새 창에서 열립니다. 이 페이지의 입력값·사진은 보내지 않습니다.';
@@ -645,6 +716,7 @@ textarea{min-height:140px;resize:vertical}
 
   updateReviewCount();
   renderTimeline('timeline', true);
+  showStep(1);
 })();
 </script>
 </body>
