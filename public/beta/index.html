@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#10261c">
+<title>내음식값줘 베타 · 게시중단 요청서 초안</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#10261c; --ink2:#1b3a2c; --paper:#f4f1e6; --card:#fffef8;
+  --line:#c9c3b0; --muted:#3d4f45; --accent:#c2410c; --accent2:#9a3412;
+  --ok:#0f5c4c; --okbg:#e7f4ef; --warn:#7c2d12; --warnbg:#ffedd5;
+  --focus:#0b5fff; --danger:#9f1239;
+  --font:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font:18px/1.55 var(--font);word-break:keep-all;overflow-wrap:anywhere}
+img{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:9}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+header.app{background:var(--ink);color:#f7f4ea;padding:20px 16px 18px}
+header.app .wrap{padding:0}
+.kicker{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.04em;color:#f3d2b0}
+h1{margin:0 0 10px;font-size:clamp(26px,6vw,34px);line-height:1.25;letter-spacing:-.03em}
+.lead{margin:0;color:#e7efe9;font-size:17px}
+.banner{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#1b3a2c;border:1px solid #3d6a54;color:#f4f1e6;font-size:16px}
+.banner strong{color:#fff}
+.sample-btn{display:block;width:100%;margin:16px 0 0;min-height:56px;border:0;border-radius:14px;background:#f59e0b;color:#1c1406;font-size:20px;font-weight:800}
+.sample-btn:hover{background:#fbbf24}
+.steps{display:flex;gap:8px;margin:18px 0 12px}
+.steps span{flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:#e7e2d2;color:var(--muted);font-size:15px;font-weight:800}
+.steps span[aria-current="step"]{background:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:0 0 14px}
+h2{margin:0 0 12px;font-size:22px;line-height:1.3}
+h3{margin:16px 0 8px;font-size:18px}
+label,.lbl{display:block;font-weight:800;margin:14px 0 6px}
+.hint{margin:4px 0 0;color:var(--muted);font-size:15px}
+.req{color:var(--danger)}
+input[type=text],input[type=datetime-local],select,textarea{
+  width:100%;min-height:48px;padding:10px 12px;border:2px solid #8a8474;border-radius:10px;background:#fff
+}
+textarea{min-height:140px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;font-weight:700}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:2px solid #8a8474;border-radius:999px;background:#fff}
+.chips input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.checks{display:grid;gap:8px}
+.checks label{display:flex;align-items:flex-start;gap:10px;margin:0;font-weight:700;padding:10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.checks input{width:22px;height:22px;margin-top:2px;flex:0 0 auto}
+.count{float:right;font-weight:700;color:var(--muted);font-size:15px}
+.nav{display:flex;gap:8px;margin-top:8px}
+.nav button,.btn{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-weight:800;font-size:18px}
+.btn-primary,.nav .next{background:var(--ink);color:#fff}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled,.nav button:disabled{opacity:.45;cursor:not-allowed}
+.privacy{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:700}
+.drop{display:block;padding:16px;border:2px dashed #8a8474;border-radius:12px;text-align:center;background:#fff}
+.drop input{margin-top:8px;width:100%}
+.timeline{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.timeline li{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.timeline img{display:block;width:100%;max-height:220px;object-fit:contain;background:#efece1;border-radius:8px}
+.row2{display:grid;gap:8px}
+.letter{white-space:pre-wrap;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px;min-height:180px;font-size:16px}
+.actions{display:grid;gap:8px;margin-top:12px}
+.toast{min-height:24px;margin:8px 0 0;font-weight:800;color:var(--ok)}
+.sample-flag{display:none;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--okbg);color:var(--ok);font-weight:800}
+.sample-flag.on{display:block}
+.feedback{margin-top:8px}
+.disclaimer{margin:18px 0 0;padding:12px;border-top:2px solid var(--ink);font-size:15px;font-weight:700}
+.err{color:var(--danger);font-weight:800;min-height:24px}
+.print-only{display:none}
+#print-sheet{background:#fff;color:#111;padding:0}
+#print-sheet h1{font-size:22px;margin:0 0 8px;color:#111}
+#print-sheet h2{font-size:16px;margin:14px 0 6px;border-bottom:1px solid #222;padding-bottom:4px}
+#print-sheet p,#print-sheet li,#print-sheet td,#print-sheet th{font-size:12.5px;line-height:1.45;color:#111}
+#print-sheet table{width:100%;border-collapse:collapse;margin:8px 0}
+#print-sheet th,#print-sheet td{border:1px solid #444;padding:5px 6px;text-align:left;vertical-align:top}
+#print-sheet .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+#print-sheet .thumbs figure{margin:0;border:1px solid #444;padding:4px}
+#print-sheet .thumbs img{width:100%;height:110px;object-fit:contain;background:#f3f1ea}
+#print-sheet .thumbs figcaption{font-size:11px;margin-top:4px}
+#print-sheet .foot{margin-top:14px;padding-top:8px;border-top:2px solid #111;font-size:12px;font-weight:700}
+@media (min-width:720px){
+  .row2{grid-template-columns:1fr 1fr}
+  .wrap{padding:20px 20px 56px}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff;color:#111;font-size:12px}
+  .no-print,header.app,.skip{display:none!important}
+  .print-only{display:block!important}
+  .wrap{max-width:none;padding:0}
+  #print-sheet .thumbs img{height:118px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header class="app no-print">
+  <div class="wrap">
+    <p class="kicker">내음식값줘 · 점주 베타</p>
+    <h1>악성·허위 리뷰 게시중단 요청서 초안</h1>
+    <p class="lead">사건 정보를 적고 증빙을 붙이면, 플랫폼에 넣을 요청서와 A4 요약 1장을 바로 만듭니다.</p>
+    <p class="banner"><strong>무설치 · 무로그인 · 서버 저장 없음.</strong> 입력·사진·문서는 이 브라우저 메모리에만 있습니다. 새로고침하거나 탭을 닫으면 내용이 사라집니다.</p>
+    <button type="button" class="sample-btn" id="btn-sample">예시 사건으로 10초 미리보기</button>
+  </div>
+</header>
+
+<main id="main" class="wrap no-print">
+  <p class="sample-flag" id="sample-flag">예시 사건입니다. 가게명·주문번호·리뷰는 가상입니다. 실제 제출 전에 우리 가게 내용으로 바꿔 주세요.</p>
+  <div class="steps" role="list">
+    <span role="listitem" id="step-ind-1" aria-current="step">1 사건 정보</span>
+    <span role="listitem" id="step-ind-2">2 증빙 타임라인</span>
+    <span role="listitem" id="step-ind-3">3 요청서·PDF</span>
+  </div>
+
+  <section class="card" id="step-1" aria-labelledby="h-step1">
+    <h2 id="h-step1">1단계 · 사건 정보 30초 입력</h2>
+    <p class="hint">플랫폼과 유형을 고르고, 리뷰 원문을 붙여 넣으면 됩니다.</p>
+
+    <p class="lbl" id="lbl-platform">플랫폼 <span class="req">필수</span></p>
+    <div class="chips" role="radiogroup" aria-labelledby="lbl-platform" id="platform-group">
+      <label><input type="radio" name="platform" value="배달의민족"><span>배달의민족</span></label>
+      <label><input type="radio" name="platform" value="쿠팡이츠"><span>쿠팡이츠</span></label>
+      <label><input type="radio" name="platform" value="요기요"><span>요기요</span></label>
+      <label><input type="radio" name="platform" value="네이버 영수증"><span>네이버 영수증</span></label>
+      <label><input type="radio" name="platform" value="기타"><span>기타</span></label>
+    </div>
+    <div id="platform-other-wrap" hidden>
+      <label for="platform-other">기타 플랫폼 이름</label>
+      <input type="text" id="platform-other" maxlength="40" placeholder="예: 자체 앱, 홀 영수증">
+    </div>
+
+    <p class="lbl" id="lbl-kind">유형 <span class="req">필수</span></p>
+    <div class="chips" role="radiogroup" aria-labelledby="lbl-kind" id="kind-group">
+      <label><input type="radio" name="kind" value="허위·사실무근"><span>허위·사실무근</span></label>
+      <label><input type="radio" name="kind" value="욕설·비방"><span>욕설·비방</span></label>
+      <label><input type="radio" name="kind" value="부당 환불·음식값 요구"><span>부당 환불·음식값 요구</span></label>
+      <label><input type="radio" name="kind" value="경쟁업체 의심"><span>경쟁업체 의심</span></label>
+      <label><input type="radio" name="kind" value="기타"><span>기타</span></label>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label for="occurred">발생 일시 <span class="req">필수</span></label>
+        <input type="datetime-local" id="occurred">
+      </div>
+      <div>
+        <label for="order-no">주문번호 (선택)</label>
+        <input type="text" id="order-no" maxlength="40" placeholder="일부만 남겨 가리기 권장" autocomplete="off">
+        <p class="hint">주문번호는 선택입니다. 제출 전에는 앞·뒤 일부만 남기고 가리는 것을 권장합니다.</p>
+      </div>
+    </div>
+
+    <label for="store">가게명 (선택)</label>
+    <input type="text" id="store" maxlength="40" placeholder="예: 우리 가게 이름" autocomplete="off">
+
+    <label for="review">리뷰·클레임 원문 <span class="req">필수</span> <span class="count" id="review-count">0 / 1,000자</span></label>
+    <textarea id="review" maxlength="1000" placeholder="리뷰 또는 클레임 원문을 그대로 붙여 넣으세요."></textarea>
+
+    <p class="lbl">사실관계 핵심 체크 (복수 선택)</p>
+    <div class="checks" id="facts">
+      <label><input type="checkbox" value="CCTV 보관 있음"> CCTV 보관 있음</label>
+      <label><input type="checkbox" value="조리·포장 사진 있음"> 조리·포장 사진 있음</label>
+      <label><input type="checkbox" value="배달 완료 기록 있음"> 배달 완료 기록 있음</label>
+      <label><input type="checkbox" value="통화·채팅 녹취 있음"> 통화·채팅 녹취 있음</label>
+      <label><input type="checkbox" value="동일 고객 반복"> 동일 고객 반복</label>
+    </div>
+
+    <label for="rebuttal">사장님 한 줄 반박 사실</label>
+    <input type="text" id="rebuttal" maxlength="120" placeholder="확인한 사실만 한 줄로 적어 주세요.">
+    <p class="err" id="err-1" role="alert"></p>
+    <div class="nav">
+      <button type="button" class="next" id="to-2">다음 · 증빙 붙이기</button>
+    </div>
+  </section>
+
+  <section class="card" id="step-2" hidden aria-labelledby="h-step2">
+    <h2 id="h-step2">2단계 · 증빙 사진·메모 타임라인</h2>
+    <p class="privacy">고객 실명·주소·전화번호가 보이면 제출 전 가려 주세요.</p>
+    <p class="hint">사진은 이 화면에서만 미리 봅니다. 서버로 올리거나 저장하지 않습니다. 최대 5장.</p>
+    <label class="drop" for="photos">사진 선택 (최대 5장)
+      <input type="file" id="photos" accept="image/*" multiple>
+    </label>
+    <p class="hint" id="photo-count">첨부 0 / 5장</p>
+    <ol class="timeline" id="timeline"></ol>
+    <p class="err" id="err-2" role="alert"></p>
+    <div class="nav">
+      <button type="button" id="back-1">이전</button>
+      <button type="button" class="next" id="to-3">다음 · 요청서 만들기</button>
+    </div>
+  </section>
+
+  <section class="card" id="step-3" hidden aria-labelledby="h-step3">
+    <h2 id="h-step3">3단계 · 요청서와 A4 요약</h2>
+    <p class="hint">아래 문구는 사장님이 플랫폼에 직접 붙여 넣는 제출용 정리 초안입니다. 처리 여부는 플랫폼이 정합니다.</p>
+    <h3>① 게시중단·재검토 요청서</h3>
+    <div class="letter" id="letter" tabindex="0"></div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="btn-copy">요청서 1탭 복사</button>
+      <button type="button" class="btn btn-accent" id="btn-print">A4 요약 인쇄·PDF 저장</button>
+    </div>
+    <p class="toast" id="copy-status" role="status"></p>
+    <h3>② 증빙 타임라인 요약</h3>
+    <ol class="timeline" id="timeline-preview"></ol>
+    <div class="nav">
+      <button type="button" id="back-2">이전</button>
+    </div>
+    <div class="feedback">
+      <h3>베타 의견</h3>
+      <p class="hint" id="feedback-hint">피드백 양식 주소가 아직 없습니다. 입력값·사진·개인정보는 어디로도 보내지 않습니다.</p>
+      <button type="button" class="btn" id="btn-feedback" disabled>베타 피드백 1줄 남기기</button>
+    </div>
+  </section>
+
+  <p class="disclaimer">본 문서는 사장님 제출용 정리 초안이며, 법률 판단 및 최종 제출 책임은 작성자 본인에게 있습니다.</p>
+</main>
+
+<article id="print-sheet" class="print-only" aria-hidden="true">
+  <h1>게시중단·재검토 요청서 요약</h1>
+  <p id="print-sub">사장님 제출용 정리 초안</p>
+  <table>
+    <tbody>
+      <tr><th>플랫폼</th><td id="p-platform"></td><th>유형</th><td id="p-kind"></td></tr>
+      <tr><th>발생 일시</th><td id="p-when"></td><th>주문번호</th><td id="p-order"></td></tr>
+      <tr><th>가게명</th><td id="p-store" colspan="3"></td></tr>
+    </tbody>
+  </table>
+  <h2>1. 요청 취지</h2>
+  <p id="p-purpose"></p>
+  <h2>2. 문제 게시물</h2>
+  <p id="p-review"></p>
+  <h2>3. 사실관계 요약</h2>
+  <p id="p-facts"></p>
+  <h2>4. 첨부 증빙 목록</h2>
+  <p id="p-evidence"></p>
+  <div class="thumbs" id="p-thumbs"></div>
+  <h2>5. 요청 사항</h2>
+  <p id="p-ask"></p>
+  <p class="foot">본 문서는 사장님 제출용 정리 초안이며, 법률 판단 및 최종 제출 책임은 작성자 본인에게 있습니다.</p>
+</article>
+
+<script>
+(function () {
+  'use strict';
+
+  // 외부 Google Form 연결용. 비어 있으면 버튼을 눌러도 이동하지 않는다.
+  var BETA_FEEDBACK_FORM_URL = '';
+
+  var DISCLAIMER = '본 문서는 사장님 제출용 정리 초안이며, 법률 판단 및 최종 제출 책임은 작성자 본인에게 있습니다.';
+  var MAX_PHOTOS = 5;
+  var photos = [];
+  var sampleMode = false;
+
+  var PLATFORM_VOICE = {
+    '배달의민족': {
+      hello: '안녕하세요. 배달의민족 가게 운영자입니다.',
+      where: '배달의민족 리뷰·고객센터 문의 창구',
+      close: '배달의민족 운영 정책에 따라 해당 게시물의 게시중단 또는 블라인드 재검토를 요청드립니다.'
+    },
+    '쿠팡이츠': {
+      hello: '안녕하세요. 쿠팡이츠 입점 가게 운영자입니다.',
+      where: '쿠팡이츠 스토어 리뷰·고객센터 문의 창구',
+      close: '쿠팡이츠 운영 정책에 따라 해당 게시물의 게시중단 또는 블라인드 재검토를 요청드립니다.'
+    },
+    '요기요': {
+      hello: '안녕하세요. 요기요 입점 가게 운영자입니다.',
+      where: '요기요 사장님 리뷰·고객센터 문의 창구',
+      close: '요기요 운영 정책에 따라 해당 게시물의 게시중단 또는 블라인드 재검토를 요청드립니다.'
+    },
+    '네이버 영수증': {
+      hello: '안녕하세요. 네이버 영수증 리뷰가 달린 가게 운영자입니다.',
+      where: '네이버 영수증 리뷰·고객센터 문의 창구',
+      close: '네이버 영수증 리뷰 운영 정책에 따라 해당 게시물의 게시중단 또는 블라인드 재검토를 요청드립니다.'
+    },
+    '기타': {
+      hello: '안녕하세요. 해당 가게 운영자입니다.',
+      where: '해당 플랫폼 리뷰·고객센터 문의 창구',
+      close: '해당 플랫폼 운영 정책에 따라 해당 게시물의 게시중단 또는 블라인드 재검토를 요청드립니다.'
+    }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function selected(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+  function setRadio(name, value) {
+    var el = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    if (el) el.checked = true;
+  }
+  function factsChecked() {
+    return Array.prototype.map.call(document.querySelectorAll('#facts input:checked'), function (el) { return el.value; });
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toLocalInput(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function formatWhen(value) {
+    if (!value) return '미기재';
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return value.replace('T', ' ');
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function platformName() {
+    var p = selected('platform');
+    if (p === '기타') {
+      var other = $('platform-other').value.trim();
+      return other || '기타';
+    }
+    return p;
+  }
+  function maskOrder(raw) {
+    var s = (raw || '').trim();
+    if (!s) return '미기재(선택 항목)';
+    if (s.length <= 4) return s.charAt(0) + '***';
+    return s.slice(0, 2) + '-****-' + s.slice(-2);
+  }
+
+  function showStep(n) {
+    [1, 2, 3].forEach(function (i) {
+      $('step-' + i).hidden = i !== n;
+      var ind = $('step-ind-' + i);
+      if (i === n) ind.setAttribute('aria-current', 'step');
+      else ind.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function updateReviewCount() {
+    $('review-count').textContent = $('review').value.length + ' / 1,000자';
+  }
+
+  function validateStep1() {
+    if (!selected('platform')) return '플랫폼을 선택해 주세요.';
+    if (selected('platform') === '기타' && !$('platform-other').value.trim()) return '기타 플랫폼 이름을 적어 주세요.';
+    if (!selected('kind')) return '유형을 선택해 주세요.';
+    if (!$('occurred').value) return '발생 일시를 적어 주세요.';
+    if (!$('review').value.trim()) return '리뷰·클레임 원문을 붙여 넣어 주세요.';
+    return '';
+  }
+
+  function revokeAll() {
+    photos.forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); });
+    photos = [];
+  }
+
+  function sortedPhotos() {
+    return photos.slice().sort(function (a, b) {
+      return String(a.capturedAt).localeCompare(String(b.capturedAt));
+    });
+  }
+
+  function renderTimeline(targetId, editable) {
+    var list = $(targetId);
+    list.innerHTML = '';
+    var rows = sortedPhotos();
+    $('photo-count').textContent = '첨부 ' + photos.length + ' / 5장';
+    if (!rows.length) {
+      var empty = document.createElement('li');
+      empty.textContent = '아직 붙인 사진이 없습니다. 없어도 요청서는 만들 수 있습니다.';
+      list.appendChild(empty);
+      return;
+    }
+    rows.forEach(function (photo, idx) {
+      var li = document.createElement('li');
+      var img = document.createElement('img');
+      img.src = photo.url;
+      img.alt = '증빙 ' + (idx + 1) + ' 미리보기';
+      li.appendChild(img);
+      if (editable) {
+        var tLabel = document.createElement('label');
+        tLabel.textContent = '촬영 시각';
+        var tInput = document.createElement('input');
+        tInput.type = 'datetime-local';
+        tInput.value = photo.capturedAt;
+        tInput.addEventListener('change', function () {
+          photo.capturedAt = tInput.value;
+          renderTimeline('timeline', true);
+        });
+        var cLabel = document.createElement('label');
+        cLabel.textContent = '한 줄 설명';
+        var cInput = document.createElement('input');
+        cInput.type = 'text';
+        cInput.maxLength = 80;
+        cInput.value = photo.caption;
+        cInput.placeholder = '예: 포장 직후 구성 사진';
+        cInput.addEventListener('input', function () { photo.caption = cInput.value; });
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn';
+        del.textContent = '이 사진 빼기';
+        del.addEventListener('click', function () {
+          URL.revokeObjectURL(photo.url);
+          photos = photos.filter(function (p) { return p.id !== photo.id; });
+          renderTimeline('timeline', true);
+        });
+        li.appendChild(tLabel);
+        li.appendChild(tInput);
+        li.appendChild(cLabel);
+        li.appendChild(cInput);
+        li.appendChild(del);
+      } else {
+        var meta = document.createElement('p');
+        meta.textContent = (idx + 1) + '. [' + formatWhen(photo.capturedAt) + '] ' + (photo.caption || '설명 없음');
+        li.appendChild(meta);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function addPhotoFile(file, capturedAt, caption) {
+    if (photos.length >= MAX_PHOTOS) return;
+    if (!file || !/^image\//.test(file.type)) return;
+    photos.push({
+      id: 'p' + Date.now() + '-' + photos.length,
+      url: URL.createObjectURL(file),
+      capturedAt: capturedAt || toLocalInput(new Date()),
+      caption: caption || ''
+    });
+  }
+
+  function canvasSample(title, line2, bg) {
+    var canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 400;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 640, 400);
+    ctx.fillStyle = '#fffef8';
+    ctx.fillRect(24, 24, 592, 352);
+    ctx.fillStyle = '#10261c';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(title, 48, 110);
+    ctx.font = '24px sans-serif';
+    ctx.fillText(line2, 48, 168);
+    ctx.fillText('가상 샘플 · 실제 고객 정보 없음', 48, 226);
+    ctx.fillText('온기 분식 · 베타 미리보기', 48, 284);
+    return new Promise(function (resolve) {
+      canvas.toBlob(function (blob) { resolve(blob); }, 'image/jpeg', 0.86);
+    });
+  }
+
+  function buildLetter() {
+    var platform = selected('platform') || '기타';
+    var voice = PLATFORM_VOICE[platform] || PLATFORM_VOICE['기타'];
+    var store = $('store').value.trim() || '가게명 미기재';
+    var kind = selected('kind') || '유형 미선택';
+    var review = $('review').value.trim();
+    var facts = factsChecked();
+    var rebuttal = $('rebuttal').value.trim();
+    var rows = sortedPhotos();
+    var lines = [];
+    lines.push(voice.hello);
+    lines.push(store + ' 운영자가 ' + platformName() + '에 게시된 리뷰·클레임에 대해 게시중단 또는 재검토를 요청드립니다.');
+    lines.push('');
+    lines.push('1. 요청 취지');
+    lines.push('아래 게시물은 가게가 확인한 사실과 다른 내용이 있거나, 욕설·비방 또는 부당한 요구로 보여 게시중단 및 블라인드 재검토를 요청합니다. 최종 조치는 플랫폼 운영 기준에 따릅니다.');
+    lines.push('');
+    lines.push('2. 문제 게시물 특정');
+    lines.push('- 플랫폼: ' + platformName());
+    lines.push('- 문의 창구: ' + voice.where);
+    lines.push('- 유형(점주 선택): ' + kind);
+    lines.push('- 발생 일시: ' + formatWhen($('occurred').value));
+    lines.push('- 주문번호: ' + maskOrder($('order-no').value) + ' (일부 가림 표기)');
+    lines.push('- 가게명: ' + store);
+    lines.push('- 원문:');
+    lines.push(review || '(원문 없음)');
+    lines.push('');
+    lines.push('3. 사실관계 요약');
+    if (facts.length) lines.push('- 점주가 확인한 항목: ' + facts.join(', '));
+    else lines.push('- 점주가 확인한 항목: 별도 체크 없음');
+    lines.push('- 사장님 한 줄 사실: ' + (rebuttal || '미기재'));
+    lines.push('- 본 요청은 점주가 직접 확인한 기록과 사진을 바탕으로 정리한 내용입니다.');
+    lines.push('');
+    lines.push('4. 첨부 증빙 목록');
+    if (!rows.length) lines.push('- 첨부 사진 없음. 필요 시 플랫폼 안내에 따라 추가 제출하겠습니다.');
+    rows.forEach(function (p, i) {
+      lines.push('- 증빙 ' + (i + 1) + ': [' + formatWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음'));
+    });
+    lines.push('');
+    lines.push('5. 요청 사항');
+    lines.push(voice.close);
+    lines.push('게시 유지가 필요하면 그 사유를 알려 주시기 바랍니다. 가게는 요청서와 증빙을 직접 제출합니다.');
+    lines.push('');
+    lines.push(DISCLAIMER);
+    return lines.join('\n');
+  }
+
+  function fillPrintSheet() {
+    var letter = buildLetter();
+    $('letter').textContent = letter;
+    $('p-platform').textContent = platformName() || '미선택';
+    $('p-kind').textContent = selected('kind') || '미선택';
+    $('p-when').textContent = formatWhen($('occurred').value);
+    $('p-order').textContent = maskOrder($('order-no').value);
+    $('p-store').textContent = $('store').value.trim() || '미기재';
+    $('p-purpose').textContent = '확인한 사실과 다른 게시 또는 부당한 요구로 보여, 게시중단 또는 블라인드 재검토를 요청합니다. 최종 조치는 플랫폼이 정합니다.';
+    $('p-review').textContent = $('review').value.trim();
+    var facts = factsChecked();
+    $('p-facts').textContent = (facts.length ? facts.join(', ') : '체크 항목 없음') + ' / 한 줄 사실: ' + ($('rebuttal').value.trim() || '미기재');
+    var rows = sortedPhotos();
+    $('p-evidence').textContent = rows.length ? rows.map(function (p, i) {
+      return (i + 1) + ') [' + formatWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음');
+    }).join(' · ') : '첨부 사진 없음';
+    var thumbs = $('p-thumbs');
+    thumbs.innerHTML = '';
+    rows.forEach(function (p, i) {
+      var fig = document.createElement('figure');
+      var img = document.createElement('img');
+      img.src = p.url;
+      img.alt = '증빙 ' + (i + 1);
+      var cap = document.createElement('figcaption');
+      cap.textContent = '[' + formatWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음');
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      thumbs.appendChild(fig);
+    });
+    $('p-ask').textContent = '해당 게시물의 게시중단 또는 블라인드 검토를 요청합니다.';
+    renderTimeline('timeline-preview', false);
+  }
+
+  function copyLetter() {
+    var text = $('letter').textContent;
+    function done(ok) {
+      $('copy-status').textContent = ok ? '요청서를 복사했습니다. 플랫폼 문의 창에 붙여 넣으세요.' : '복사에 실패했습니다. 문구를 길게 눌러 직접 복사해 주세요.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      done(ok);
+    }
+  }
+
+  async function fillSample() {
+    sampleMode = true;
+    $('sample-flag').classList.add('on');
+    setRadio('platform', '배달의민족');
+    $('platform-other-wrap').hidden = true;
+    setRadio('kind', '허위·사실무근');
+    var when = new Date();
+    when.setDate(when.getDate() - 1);
+    when.setHours(19, 12, 0, 0);
+    $('occurred').value = toLocalInput(when);
+    $('order-no').value = 'BG****4821';
+    $('store').value = '온기 분식 (가상)';
+    $('review').value = '떡볶이가 상해서 배탈이 났다고 적혀 있습니다. 환불해 달라고 하며 가게를 다시는 이용하지 않겠다고 합니다. 사진에는 다른 집 음식으로 보이는 장면이 있습니다.';
+    updateReviewCount();
+    Array.prototype.forEach.call(document.querySelectorAll('#facts input'), function (el) {
+      el.checked = el.value === '조리·포장 사진 있음' || el.value === '배달 완료 기록 있음';
+    });
+    $('rebuttal').value = '출고 직전 포장 사진에 주문 메뉴가 모두 담겨 있었고, 배달 완료 기록이 남아 있습니다.';
+    revokeAll();
+    var t1 = new Date(when.getTime() - 40 * 60000);
+    var t2 = new Date(when.getTime() - 10 * 60000);
+    var b1 = await canvasSample('포장 직후 구성', '가상 샘플 사진 1', '#1b3a2c');
+    var b2 = await canvasSample('배달 완료 기록', '가상 샘플 사진 2', '#9a3412');
+    addPhotoFile(b1, toLocalInput(t1), '포장 직후 메뉴 구성 (가상 샘플)');
+    addPhotoFile(b2, toLocalInput(t2), '배달 완료 화면 기록 (가상 샘플)');
+    renderTimeline('timeline', true);
+    fillPrintSheet();
+    showStep(3);
+  }
+
+  document.querySelectorAll('input[name="platform"]').forEach(function (el) {
+    el.addEventListener('change', function () {
+      $('platform-other-wrap').hidden = selected('platform') !== '기타';
+    });
+  });
+  $('review').addEventListener('input', updateReviewCount);
+  $('to-2').addEventListener('click', function () {
+    var err = validateStep1();
+    $('err-1').textContent = err;
+    if (err) return;
+    renderTimeline('timeline', true);
+    showStep(2);
+  });
+  $('back-1').addEventListener('click', function () { showStep(1); });
+  $('back-2').addEventListener('click', function () { showStep(2); });
+  $('to-3').addEventListener('click', function () {
+    $('err-2').textContent = '';
+    fillPrintSheet();
+    showStep(3);
+  });
+  $('photos').addEventListener('change', function (ev) {
+    var files = Array.prototype.slice.call(ev.target.files || []);
+    files.forEach(function (file) { addPhotoFile(file); });
+    ev.target.value = '';
+    if (photos.length > MAX_PHOTOS) photos = photos.slice(0, MAX_PHOTOS);
+    renderTimeline('timeline', true);
+    if (files.length && photos.length >= MAX_PHOTOS) $('err-2').textContent = '사진은 최대 5장까지 붙일 수 있습니다.';
+    else $('err-2').textContent = '';
+  });
+  $('btn-copy').addEventListener('click', copyLetter);
+  $('btn-print').addEventListener('click', function () {
+    fillPrintSheet();
+    window.print();
+  });
+  $('btn-sample').addEventListener('click', function () { fillSample(); });
+  if (BETA_FEEDBACK_FORM_URL) {
+    $('btn-feedback').disabled = false;
+    $('feedback-hint').textContent = '버튼을 누르면 외부 피드백 양식이 새 창에서 열립니다. 이 페이지의 입력값·사진은 보내지 않습니다.';
+  }
+  $('btn-feedback').addEventListener('click', function () {
+    if (!BETA_FEEDBACK_FORM_URL) {
+      $('feedback-hint').textContent = '피드백 양식 주소가 아직 없습니다. 입력값·사진·개인정보는 어디로도 보내지 않습니다.';
+      return;
+    }
+    window.open(BETA_FEEDBACK_FORM_URL, '_blank', 'noopener,noreferrer');
+  });
+
+  updateReviewCount();
+  renderTimeline('timeline', true);
+})();
+</script>
+</body>
+</html>
