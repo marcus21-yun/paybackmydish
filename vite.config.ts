@@ -31,11 +31,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,jpg,svg,webmanifest}'],
-        // 멘토링·심사 자료는 PWA 캐시·앱 셸 폴백에서 제외해 항상 네트워크의 HTML을 그대로 보여 준다.
-        globIgnores: ['mentoring/**', 'modoo/**'],
+        // 멘토링·심사·베타 자료는 PWA 캐시·앱 셸 폴백에서 제외해 항상 네트워크의 HTML을 그대로 보여 준다.
+        globIgnores: ['mentoring/**', 'modoo/**', 'beta/**'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/\/(?:mentoring|modoo)(?:\/|$)/],
+        navigateFallbackDenylist: [/\/(?:mentoring|modoo|beta)(?:\/|$)/],
       },
     }),
   ],
