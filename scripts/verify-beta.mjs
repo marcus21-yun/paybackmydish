@@ -195,6 +195,12 @@ async function runViewport(browser, viewport, label) {
   const reviewAfterReload = await page.locator('#review').inputValue();
   if (reviewAfterReload) throw new Error(`${label} 새로고침 후 원문이 남아 있음`);
 
+  const manualPhoto = await checkManualPhotoTime(page, label);
+  box = await overflow(page);
+  if (box.scrollWidth > box.clientWidth) {
+    throw new Error(`${label} 직접 첨부 후 가로 넘침 ${box.scrollWidth} > ${box.clientWidth}`);
+  }
+
   const result = {
     label,
     viewport,
@@ -208,10 +214,70 @@ async function runViewport(browser, viewport, label) {
     overflow: box,
     pdfBytes: pdfStat.size,
     printVisible,
+    manualPhoto,
   };
 
   await context.close();
   return result;
+}
+
+async function fillRequiredStep1(page) {
+  await page.locator('label', { has: page.locator('input[name="platform"][value="배달의민족"]') }).click();
+  await page.locator('label', { has: page.locator('input[name="kind"][value="허위·사실무근"]') }).click();
+  await page.locator('#occurred').fill('2026-12-29T19:12');
+  await page.locator('#review').fill('직접 첨부 검증용 가상 리뷰 원문입니다.');
+}
+
+async function checkManualPhotoTime(page, label) {
+  await fillRequiredStep1(page);
+  await page.getByRole('button', { name: '다음 · 증빙 붙이기' }).click();
+  await page.getByRole('heading', { name: '2단계 · 증빙 사진·메모 타임라인' }).waitFor();
+
+  const sample = join(ROOT, 'public', 'samples', 'outbound-1.jpg');
+  await page.locator('#photos').setInputFiles(sample);
+  await page.locator('#timeline input[type="datetime-local"]').waitFor();
+  const timeValue = await page.locator('#timeline input[type="datetime-local"]').inputValue();
+  if (timeValue) throw new Error(`${label} 직접 첨부 사진의 촬영 시각이 자동으로 채워짐: ${timeValue}`);
+  const hint = await page.locator('.photo-time-hint').innerText();
+  if (!hint.includes('실제 촬영 시각을 직접 입력해 주세요')) {
+    throw new Error(`${label} 촬영 시각 입력 안내 누락`);
+  }
+
+  await page.locator('#photos').setInputFiles(sample);
+  const timeInputs = page.locator('#timeline input[type="datetime-local"]');
+  if (await timeInputs.count() !== 2) throw new Error(`${label} 직접 첨부 사진 2장이 아님`);
+  if (await timeInputs.nth(0).inputValue() || await timeInputs.nth(1).inputValue()) {
+    throw new Error(`${label} 두 번째 직접 첨부 사진에도 촬영 시각이 채워짐`);
+  }
+  await timeInputs.nth(1).fill('2026-12-28T18:30');
+  await timeInputs.nth(1).dispatchEvent('change');
+  const captions = await page.locator('#timeline li').evaluateAll((items) => items.map((li) => {
+    const input = li.querySelector('input[type="datetime-local"]');
+    return input ? input.value : '';
+  }));
+  if (captions[0] !== '2026-12-28T18:30' || captions[1] !== '') {
+    throw new Error(`${label} 시각 없는 사진이 시각 있는 사진 뒤로 정렬되지 않음: ${JSON.stringify(captions)}`);
+  }
+
+  await page.getByRole('button', { name: '다음 · 요청서 만들기' }).click();
+  await page.getByRole('heading', { name: '3단계 · 요청서와 A4 요약' }).waitFor();
+  const letter = await page.locator('#letter').innerText();
+  const preview = await page.locator('#timeline-preview').innerText();
+  if (!letter.includes('촬영 시각 미기재')) throw new Error(`${label} 요청서에 촬영 시각 미기재 없음`);
+  if (!preview.includes('촬영 시각 미기재')) throw new Error(`${label} 타임라인 미리보기에 촬영 시각 미기재 없음`);
+  if (letter.includes('Invalid Date') || preview.includes('Invalid Date') || letter.includes('[]') || preview.includes('[]')) {
+    throw new Error(`${label} 빈 촬영 시각이 Invalid Date 또는 빈 대괄호로 표시됨`);
+  }
+
+  await page.emulateMedia({ media: 'print' });
+  const printText = await page.locator('#print-sheet').innerText();
+  await page.emulateMedia({ media: 'screen' });
+  if (!printText.includes('촬영 시각 미기재')) throw new Error(`${label} 인쇄 PDF에 촬영 시각 미기재 없음`);
+  if (printText.includes('Invalid Date') || printText.includes('[]')) {
+    throw new Error(`${label} 인쇄물에 빈 촬영 시각 표시 오류`);
+  }
+
+  return { timeValue, hint, letterHasMissingTime: true, printHasMissingTime: true, sort: captions };
 }
 
 async function checkSpaThenBeta(browser) {
