@@ -53,11 +53,16 @@ function isLocalUrl(url) {
   return url.startsWith(BASE) || url.startsWith('blob:') || url.startsWith('data:') || url.startsWith('about:');
 }
 
-async function expectPrivacy(page, label) {
-  const text = await page.locator('.privacy').innerText();
+async function expectPrivacy(page, label, selector = '#step-2 .privacy') {
+  const text = await page.locator(selector).innerText();
   if (!text.includes('고객 실명·주소·전화번호가 보이면 제출 전 가려 주세요.')) {
     throw new Error(`${label} 개인정보 주의 문구 누락`);
   }
+}
+
+function pdfPageCount(buffer) {
+  const text = buffer.toString('latin1');
+  return (text.match(/\/Type\s*\/Page(?!s)/g) || []).length;
 }
 
 async function overflow(page) {
@@ -111,6 +116,10 @@ async function runViewport(browser, viewport, label) {
 
   await page.getByRole('button', { name: '예시 사건으로 10초 미리보기' }).click();
   await page.getByRole('heading', { name: '3단계 · 요청서와 A4 요약' }).waitFor();
+  if (await page.locator('#btn-sample').isVisible()) {
+    throw new Error(`${label} 예시 버튼이 3단계에서도 보임`);
+  }
+  await expectPrivacy(page, label, '#step-3 .privacy');
   await page.getByRole('button', { name: '이전' }).click();
   await page.getByRole('button', { name: '이전' }).click();
   await page.getByRole('heading', { name: '1단계 · 사건 정보 30초 입력' }).waitFor();
@@ -191,9 +200,26 @@ async function runViewport(browser, viewport, label) {
     idb: typeof indexedDB.databases === 'function' ? (await indexedDB.databases()).map((d) => d.name) : [],
   }));
 
+  await page.getByRole('button', { name: '처음부터 다시 작성' }).click();
+  await page.getByRole('heading', { name: '1단계 · 사건 정보 30초 입력' }).waitFor();
+  const afterReset = await page.evaluate(() => ({
+    review: document.getElementById('review').value,
+    photos: document.getElementById('photo-count').textContent,
+    sampleOn: document.getElementById('sample-flag').classList.contains('on'),
+    sampleVisible: !document.getElementById('btn-sample').hidden,
+  }));
+  if (afterReset.review || afterReset.photos !== '첨부 0 / 5장' || afterReset.sampleOn || !afterReset.sampleVisible) {
+    throw new Error(`${label} 예시 후 초기화가 끝나지 않음: ${JSON.stringify(afterReset)}`);
+  }
+
   await page.reload({ waitUntil: 'networkidle' });
   const reviewAfterReload = await page.locator('#review').inputValue();
   if (reviewAfterReload) throw new Error(`${label} 새로고침 후 원문이 남아 있음`);
+
+  const orderKept = await checkOrderNumberKept(page, label);
+  await page.getByRole('button', { name: '처음부터 다시 작성' }).click();
+  const fifthPhoto = await checkFifthPhotoNoError(page, label);
+  await page.getByRole('button', { name: '처음부터 다시 작성' }).click();
 
   const manualPhoto = await checkManualPhotoTime(page, label);
   box = await overflow(page);
@@ -215,6 +241,9 @@ async function runViewport(browser, viewport, label) {
     pdfBytes: pdfStat.size,
     printVisible,
     manualPhoto,
+    orderKept,
+    fifthPhoto,
+    resetAfterSample: afterReset,
   };
 
   await context.close();
@@ -280,6 +309,64 @@ async function checkManualPhotoTime(page, label) {
   return { timeValue, hint, letterHasMissingTime: true, printHasMissingTime: true, sort: captions };
 }
 
+async function checkOrderNumberKept(page, label) {
+  await fillRequiredStep1(page);
+  await page.locator('#order-no').fill('4821');
+  await page.getByRole('button', { name: '다음 · 증빙 붙이기' }).click();
+  await page.getByRole('button', { name: '다음 · 요청서 만들기' }).click();
+  await page.getByRole('heading', { name: '3단계 · 요청서와 A4 요약' }).waitFor();
+  const letter = await page.locator('#letter').innerText();
+  if (!letter.includes('주문번호: 4821')) throw new Error(`${label} 주문번호 4821이 요청서에 그대로 없음`);
+  if (letter.includes('4***') || letter.includes('일부 가림 표기')) {
+    throw new Error(`${label} 주문번호가 다시 가려짐: ${letter.match(/주문번호:.*/)?.[0]}`);
+  }
+  return { order: '4821', kept: true };
+}
+
+async function checkFifthPhotoNoError(page, label) {
+  await fillRequiredStep1(page);
+  await page.getByRole('button', { name: '다음 · 증빙 붙이기' }).click();
+  await page.getByRole('heading', { name: '2단계 · 증빙 사진·메모 타임라인' }).waitFor();
+  const sample = join(ROOT, 'public', 'samples', 'outbound-1.jpg');
+  await page.locator('#photos').setInputFiles([sample, sample, sample, sample]);
+  await page.locator('#timeline input[type="datetime-local"]').nth(3).waitFor();
+  await page.locator('#photos').setInputFiles(sample);
+  await page.locator('#timeline input[type="datetime-local"]').nth(4).waitFor();
+  const err = (await page.locator('#err-2').innerText()).trim();
+  const count = await page.locator('#timeline input[type="datetime-local"]').count();
+  if (count !== 5) throw new Error(`${label} 5장째 사진이 붙지 않음: ${count}`);
+  if (err) throw new Error(`${label} 5장째 추가인데 오류 문구가 있음: ${err}`);
+  return { count, err };
+}
+
+async function checkMaxPrintPdf(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ko-KR' });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/beta/`, { waitUntil: 'networkidle' });
+  await fillRequiredStep1(page);
+  await page.locator('#review').fill('가'.repeat(1000));
+  await page.locator('#rebuttal').fill('확인한 사실을 한 줄로 적은 최대 길이 검증용 문장입니다.');
+  await page.getByRole('button', { name: '다음 · 증빙 붙이기' }).click();
+  const sample = join(ROOT, 'public', 'samples', 'outbound-1.jpg');
+  await page.locator('#photos').setInputFiles([sample, sample, sample, sample, sample]);
+  const captions = page.locator('#timeline input[type="text"]');
+  await captions.nth(4).waitFor();
+  for (let i = 0; i < 5; i++) {
+    await captions.nth(i).fill(`긴 설명 ${i + 1} ` + '나'.repeat(60));
+  }
+  await page.getByRole('button', { name: '다음 · 요청서 만들기' }).click();
+  await page.getByRole('heading', { name: '3단계 · 요청서와 A4 요약' }).waitFor();
+  const printReview = await page.locator('#p-review').innerText();
+  if (!printReview.includes('전문은 요청서 참조')) throw new Error('최대 원문 인쇄 요약이 잘리지 않음');
+  await page.emulateMedia({ media: 'print' });
+  const pdfPath = join(LOCAL_SHOT_DIR, 'max-input-a4.pdf');
+  await page.pdf({ path: pdfPath, format: 'A4', printBackground: true });
+  const pages = pdfPageCount(await readFile(pdfPath));
+  await context.close();
+  if (pages !== 1) throw new Error(`최대 입력 PDF가 1페이지가 아님: ${pages}`);
+  return { pages, pdfPath };
+}
+
 async function checkSpaThenBeta(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
@@ -312,6 +399,7 @@ try {
   report.results.push(await runViewport(browser, { width: 390, height: 844 }, 'mobile'));
   report.results.push(await runViewport(browser, { width: 1280, height: 800 }, 'desktop'));
   report.spaThenBeta = await checkSpaThenBeta(browser);
+  report.maxPrint = await checkMaxPrintPdf(browser);
 
   for (const r of report.results) {
     if (r.consoleErrors.length || r.pageErrors.length) {
