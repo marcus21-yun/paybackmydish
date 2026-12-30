@@ -194,7 +194,7 @@ export default function ConveyorInspection({ complaintUrl, onReport, autoDemo }:
           }}
           aria-pressed={sound}
           aria-label={sound ? '경고음 끄기' : '경고음 켜기'}
-          className="shrink-0 rounded-md bg-slate-800 px-2 py-1 text-[12px] ring-1 ring-slate-600"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md bg-slate-800 px-2 text-[12px] ring-1 ring-slate-600"
         >
           {sound ? '🔊' : '🔇'}
         </button>
@@ -298,7 +298,7 @@ export default function ConveyorInspection({ complaintUrl, onReport, autoDemo }:
             type="button"
             onClick={() => start(true)}
             disabled={scanning}
-            className="min-w-0 flex-1 rounded-lg bg-orange-500 px-2 py-2.5 text-[13px] font-bold text-white disabled:bg-slate-600 active:bg-orange-600"
+            className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-orange-500 px-2 py-2.5 text-[13px] font-bold text-white disabled:bg-slate-600 active:bg-orange-600"
           >
             {scanning ? '컨베이어 검사 중…' : '이물질 검출 시연(컨베이어 실행)'}
           </button>
@@ -307,7 +307,7 @@ export default function ConveyorInspection({ complaintUrl, onReport, autoDemo }:
               type="button"
               onClick={() => start(false)}
               disabled={scanning}
-              className="shrink-0 rounded-lg bg-slate-700 px-3 py-2.5 text-[12px] font-bold text-white disabled:bg-slate-600"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-slate-700 px-3 py-2.5 text-[12px] font-bold text-white disabled:bg-slate-600"
             >
               고객 사진 검사
             </button>
@@ -321,7 +321,7 @@ export default function ConveyorInspection({ complaintUrl, onReport, autoDemo }:
           <button
             type="button"
             onClick={report}
-            className="pb-pop pb-pulse flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3 text-[16px] font-extrabold text-white active:bg-red-700"
+            className="pb-pop pb-pulse flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3 text-[16px] font-extrabold text-white active:bg-red-700"
           >
             <span className="pb-siren-icon text-lg">🚨</span> 사장님께 보고해!
           </button>

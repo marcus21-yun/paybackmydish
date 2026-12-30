@@ -201,7 +201,7 @@ export default function DisputePage() {
         {records && records.length === 0 ? (
           <div className="mt-2 rounded-lg bg-slate-50 p-3 text-center text-[13px] text-slate-600">
             <p>출고 기록이 없어요. 먼저 [출고 스캔]에서 촬영하거나 샘플로 체험해 보세요.</p>
-            <button onClick={loadSampleRecord} className="mt-2 rounded-lg bg-slate-900 px-3 py-2 text-[13px] font-bold text-white">
+            <button onClick={loadSampleRecord} className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-3 text-[13px] font-bold text-white">
               샘플 출고 원본 불러오기
             </button>
           </div>
@@ -210,7 +210,7 @@ export default function DisputePage() {
             value={recordId}
             onChange={(e) => setRecordId(e.target.value)}
             aria-label="출고 기록 선택"
-            className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-[14px]"
+            className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-[14px]"
           >
             {records?.map((r) => (
               <option key={r.id} value={r.id}>
@@ -220,13 +220,13 @@ export default function DisputePage() {
           </select>
         )}
         <div className="mt-2 flex flex-wrap gap-2">
-          <button onClick={() => fileRef.current?.click()} className="rounded-lg bg-slate-900 px-3 py-2 text-[13px] font-bold text-white">
+          <button onClick={() => fileRef.current?.click()} className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-3 text-[13px] font-bold text-white">
             고객 사진 선택
           </button>
-          <button onClick={() => camRef.current?.click()} className="rounded-lg bg-slate-100 px-3 py-2 text-[13px] font-bold text-slate-700">
+          <button onClick={() => camRef.current?.click()} className="inline-flex min-h-11 items-center rounded-lg bg-slate-100 px-3 text-[13px] font-bold text-slate-700">
             카메라로 촬영
           </button>
-          <button onClick={loadSampleComplaint} className="rounded-lg bg-slate-100 px-3 py-2 text-[13px] font-bold text-slate-700">
+          <button onClick={loadSampleComplaint} className="inline-flex min-h-11 items-center rounded-lg bg-slate-100 px-3 text-[13px] font-bold text-slate-700">
             샘플 고객 사진
           </button>
         </div>
@@ -277,7 +277,7 @@ export default function DisputePage() {
                       role="radio"
                       aria-checked={reason === r}
                       onClick={() => setReason(r)}
-                      className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${
+                      className={`inline-flex min-h-11 items-center rounded-full px-3.5 py-2 text-[13px] font-bold ${
                         reason === r ? (special ? 'bg-orange-500 text-white' : 'bg-sky-600 text-white') : 'bg-white text-slate-600 ring-1 ring-slate-200'
                       }`}
                     >
@@ -304,7 +304,7 @@ export default function DisputePage() {
           onChange={(e) => setNote(e.target.value.replace(/\n/g, ' '))}
           maxLength={80}
           placeholder="예: 출고 시 소스 2개 포함 확인"
-          className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[14px]"
+          className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[14px]"
         />
       </section>
 
