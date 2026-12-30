@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#18181B">
+<link rel="icon" href="data:,">
+<title>내음식값줘 · 내부 자료</title>
+<style>
+:root{
+  --ink:#0b0b0d; --card:#18181B; --card2:#1F1F23;
+  --text:#FAFAF9; --muted:#A1A1AA; --line:rgba(255,255,255,.12);
+  --coral:#EA580C; --coral2:#FB923C; --coralL:#FDBA74;
+  --err:#FCA5A5; --err-bg:rgba(127,29,29,.35); --err-line:rgba(248,113,113,.45);
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--font);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;word-break:keep-all;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;border-radius:50%;pointer-events:none;filter:blur(10px)}
+body::before{width:480px;height:480px;right:-180px;top:-200px;background:radial-gradient(circle,rgba(234,88,12,.30),transparent 68%)}
+body::after{width:380px;height:320px;left:-160px;bottom:-180px;background:radial-gradient(circle,rgba(249,115,22,.12),transparent 70%)}
+.gate{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:26px;
+  padding:30px 24px 24px;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--coralL);
+  background:rgba(234,88,12,.16);border:1px solid rgba(253,186,116,.30);padding:6px 12px;border-radius:999px;letter-spacing:.01em}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--coral2);box-shadow:0 0 0 4px rgba(251,146,60,.16)}
+h1{margin:16px 0 0;font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.25}
+.lead{margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--muted);font-weight:500}
+form{margin-top:22px}
+label{display:block;font-size:14px;font-weight:700;color:#E4E4E7;margin-bottom:8px}
+.field{position:relative;display:flex;align-items:center}
+input[type=password],input[type=text]{appearance:none;-webkit-appearance:none;width:100%;height:54px;
+  padding:0 68px 0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);
+  font:500 16px/1 var(--font);letter-spacing:.02em;outline:none;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:#71717A}
+input:focus-visible{border-color:var(--coral2);box-shadow:0 0 0 4px rgba(251,146,60,.18)}
+.toggle{position:absolute;right:4px;top:4px;height:46px;min-width:56px;padding:0 10px;border-radius:11px;border:0;
+  background:transparent;color:#D4D4D8;font:700 13px/1 var(--font);cursor:pointer}
+.toggle:hover{background:rgba(255,255,255,.08);color:#fff}
+.toggle:focus-visible{outline:2px solid var(--coral2);outline-offset:2px}
+.primary{margin-top:14px;width:100%;min-height:54px;border:0;border-radius:14px;cursor:pointer;
+  background:linear-gradient(180deg,#F97316,#EA580C);color:#fff;font:800 17px/1 var(--font);letter-spacing:-.01em;
+  box-shadow:0 12px 28px rgba(234,88,12,.30);transition:transform .08s,filter .15s}
+.primary:hover{filter:brightness(1.06)}
+.primary:active{transform:scale(.985)}
+.primary:focus-visible{outline:2px solid #FDBA74;outline-offset:3px}
+.primary:disabled{opacity:.6;cursor:default;transform:none;filter:none}
+.msg{min-height:22px;margin:12px 0 0;font-size:14px;line-height:1.5;font-weight:600;color:var(--muted)}
+.msg[data-kind="err"]{color:var(--err);background:var(--err-bg);border:1px solid var(--err-line);border-radius:12px;padding:10px 12px}
+.msg:empty{margin-top:0;padding:0;border:0;background:none}
+.foot{margin:16px 0 0;padding-top:14px;border-top:1px dashed rgba(255,255,255,.14);font-size:12.5px;line-height:1.55;color:#8B8B94;font-weight:500}
+noscript{display:block;margin-top:14px;color:var(--err);font-size:14px}
+@media (min-width:480px){.card{padding:34px 32px 28px}h1{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="gate">
+  <section class="card" aria-labelledby="gateTitle">
+    <span class="badge"><i aria-hidden="true"></i>비공개 · 관리자 전용</span>
+    <h1 id="gateTitle">내음식값줘 내부 자료</h1>
+    <p class="lead">관리자 비밀번호를 입력하면 열립니다. 자료는 암호화되어 있어 비밀번호 없이는 내용을 볼 수 없습니다.</p>
+    <form id="gateForm" novalidate>
+      <label for="pw">관리자 비밀번호</label>
+      <div class="field">
+        <input id="pw" name="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="비밀번호 입력" aria-describedby="gateMsg">
+        <button id="toggle" class="toggle" type="button" aria-label="비밀번호 보기" aria-pressed="false">보기</button>
+      </div>
+      <button id="submit" class="primary" type="submit">열기</button>
+    </form>
+    <p id="gateMsg" class="msg" role="alert" aria-live="assertive"></p>
+    <p class="foot">새로고침하거나 탭을 닫으면 다시 잠깁니다. 이 페이지는 비밀번호를 저장하지 않습니다.</p>
+    <noscript>이 페이지를 열려면 JavaScript를 켜 주세요.</noscript>
+  </section>
+</main>
+<script>
+(function(){
+  'use strict';
+  var form=document.getElementById('gateForm');
+  var input=document.getElementById('pw');
+  var toggle=document.getElementById('toggle');
+  var submit=document.getElementById('submit');
+  var msg=document.getElementById('gateMsg');
+  var MIN_ITER=210000;
+  var busy=false, fails=0, payload=null;
+
+  function setMsg(text,kind){
+    msg.textContent=text||'';
+    if(kind) msg.setAttribute('data-kind',kind); else msg.removeAttribute('data-kind');
+  }
+
+  function b64ToBytes(b64){
+    var bin=atob(b64);
+    var out=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+    return out;
+  }
+
+  function loadPayload(){
+    if(payload) return Promise.resolve(payload);
+    return fetch('./encrypted.json',{cache:'no-store'}).then(function(res){
+      if(!res.ok) throw new Error('http '+res.status);
+      return res.json();
+    }).then(function(p){
+      if(!p||p.v!==1||p.kdf!=='PBKDF2-HMAC-SHA256'||p.cipher!=='AES-256-GCM'||
+         typeof p.iterations!=='number'||p.iterations<MIN_ITER||
+         typeof p.salt!=='string'||typeof p.iv!=='string'||typeof p.aad!=='string'||typeof p.ciphertext!=='string'){
+        throw new Error('bad payload');
+      }
+      payload=p;
+      return p;
+    });
+  }
+
+  function decrypt(password,p){
+    var enc=new TextEncoder();
+    return crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']).then(function(base){
+      return crypto.subtle.deriveKey(
+        {name:'PBKDF2',salt:b64ToBytes(p.salt),iterations:p.iterations,hash:'SHA-256'},
+        base,{name:'AES-GCM',length:256},false,['decrypt']);
+    }).then(function(key){
+      return crypto.subtle.decrypt(
+        {name:'AES-GCM',iv:b64ToBytes(p.iv),additionalData:enc.encode(p.aad),tagLength:128},
+        key,b64ToBytes(p.ciphertext));
+    }).then(function(buf){
+      return new TextDecoder('utf-8',{fatal:true}).decode(buf);
+    });
+  }
+
+  function lock(seconds){
+    var end=Date.now()+seconds*1000;
+    submit.disabled=true;
+    (function tick(){
+      var left=Math.ceil((end-Date.now())/1000);
+      if(left>0){
+        setMsg('비밀번호가 올바르지 않습니다. '+left+'초 후 다시 시도해 주세요.','err');
+        setTimeout(tick,250);
+      }else{
+        submit.disabled=false;
+        setMsg('비밀번호가 올바르지 않습니다.','err');
+      }
+    })();
+  }
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(busy||submit.disabled) return;
+    var password=input.value;
+    if(!password){ setMsg('비밀번호를 입력해 주세요.','err'); input.focus(); return; }
+    if(!(window.crypto&&crypto.subtle)){ setMsg('이 브라우저에서는 보안 연결(HTTPS)로만 열 수 있습니다.','err'); return; }
+    busy=true; submit.disabled=true; submit.textContent='확인 중…'; setMsg('비밀번호를 확인하고 있습니다…');
+    loadPayload().then(function(p){ return decrypt(password,p); }).then(function(html){
+      if(html.slice(0,64).toLowerCase().indexOf('<!doctype html')<0) throw new Error('decoded');
+      var doc=html.replace(/<head(\s[^>]*)?>/i,function(m){ return m+'<link rel="icon" href="data:,">'; });
+      input.value='';
+      document.open();
+      document.write(doc);
+      document.close();
+    }).catch(function(err){
+      busy=false; submit.textContent='열기';
+      var wrong=!!err&&(err.name==='OperationError'||err.name==='DataError');
+      if(wrong){
+        fails++;
+        lock(Math.min(8,Math.pow(2,fails-1)));
+        try{ input.select(); }catch(_e){}
+      }else{
+        submit.disabled=false;
+        setMsg('자료를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.','err');
+      }
+    });
+  });
+
+  toggle.addEventListener('click',function(){
+    var show=input.type==='password';
+    input.type=show?'text':'password';
+    toggle.textContent=show?'숨김':'보기';
+    toggle.setAttribute('aria-label',show?'비밀번호 숨기기':'비밀번호 보기');
+    toggle.setAttribute('aria-pressed',show?'true':'false');
+    input.focus();
+  });
+})();
+</script>
+</body>
+</html>
