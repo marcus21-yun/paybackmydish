@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node scripts/verify-mentoring-gate.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:copy": "node scripts/check-forbidden-copy.mjs",
+    "encrypt:mentoring": "node scripts/encrypt-mentoring.mjs",
+    "verify:mentoring": "node scripts/verify-mentoring-gate.mjs",
     "test:beta": "npm run build && node scripts/verify-beta.mjs"
   },
   "dependencies": {
