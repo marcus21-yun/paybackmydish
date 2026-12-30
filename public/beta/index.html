@@ -307,8 +307,13 @@ textarea{min-height:140px;resize:vertical}
   function formatWhen(value) {
     if (!value) return '미기재';
     var d = new Date(value);
-    if (isNaN(d.getTime())) return value.replace('T', ' ');
+    if (isNaN(d.getTime())) return '미기재';
     return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function formatPhotoWhen(value) {
+    if (!value) return '촬영 시각 미기재';
+    var formatted = formatWhen(value);
+    return formatted === '미기재' ? '촬영 시각 미기재' : formatted;
   }
   function platformName() {
     var p = selected('platform');
@@ -355,7 +360,12 @@ textarea{min-height:140px;resize:vertical}
 
   function sortedPhotos() {
     return photos.slice().sort(function (a, b) {
-      return String(a.capturedAt).localeCompare(String(b.capturedAt));
+      var aHas = !!a.capturedAt;
+      var bHas = !!b.capturedAt;
+      if (aHas && bHas) return String(a.capturedAt).localeCompare(String(b.capturedAt)) || (a.order - b.order);
+      if (aHas) return -1;
+      if (bHas) return 1;
+      return a.order - b.order;
     });
   }
 
@@ -379,9 +389,12 @@ textarea{min-height:140px;resize:vertical}
       if (editable) {
         var tLabel = document.createElement('label');
         tLabel.textContent = '촬영 시각';
+        var tHint = document.createElement('p');
+        tHint.className = 'hint photo-time-hint';
+        tHint.textContent = '실제 촬영 시각을 직접 입력해 주세요.';
         var tInput = document.createElement('input');
         tInput.type = 'datetime-local';
-        tInput.value = photo.capturedAt;
+        tInput.value = photo.capturedAt || '';
         tInput.addEventListener('change', function () {
           photo.capturedAt = tInput.value;
           renderTimeline('timeline', true);
@@ -404,13 +417,14 @@ textarea{min-height:140px;resize:vertical}
           renderTimeline('timeline', true);
         });
         li.appendChild(tLabel);
+        li.appendChild(tHint);
         li.appendChild(tInput);
         li.appendChild(cLabel);
         li.appendChild(cInput);
         li.appendChild(del);
       } else {
         var meta = document.createElement('p');
-        meta.textContent = (idx + 1) + '. [' + formatWhen(photo.capturedAt) + '] ' + (photo.caption || '설명 없음');
+        meta.textContent = (idx + 1) + '. [' + formatPhotoWhen(photo.capturedAt) + '] ' + (photo.caption || '설명 없음');
         li.appendChild(meta);
       }
       list.appendChild(li);
@@ -423,8 +437,9 @@ textarea{min-height:140px;resize:vertical}
     photos.push({
       id: 'p' + Date.now() + '-' + photos.length,
       url: URL.createObjectURL(file),
-      capturedAt: capturedAt || toLocalInput(new Date()),
-      caption: caption || ''
+      capturedAt: capturedAt || '',
+      caption: caption || '',
+      order: photos.length
     });
   }
 
@@ -484,7 +499,7 @@ textarea{min-height:140px;resize:vertical}
     lines.push('4. 첨부 증빙 목록');
     if (!rows.length) lines.push('- 첨부 사진 없음. 필요 시 플랫폼 안내에 따라 추가 제출하겠습니다.');
     rows.forEach(function (p, i) {
-      lines.push('- 증빙 ' + (i + 1) + ': [' + formatWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음'));
+      lines.push('- 증빙 ' + (i + 1) + ': [' + formatPhotoWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음'));
     });
     lines.push('');
     lines.push('5. 요청 사항');
@@ -509,7 +524,7 @@ textarea{min-height:140px;resize:vertical}
     $('p-facts').textContent = (facts.length ? facts.join(', ') : '체크 항목 없음') + ' / 한 줄 사실: ' + ($('rebuttal').value.trim() || '미기재');
     var rows = sortedPhotos();
     $('p-evidence').textContent = rows.length ? rows.map(function (p, i) {
-      return (i + 1) + ') [' + formatWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음');
+      return (i + 1) + ') [' + formatPhotoWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음');
     }).join(' · ') : '첨부 사진 없음';
     var thumbs = $('p-thumbs');
     thumbs.innerHTML = '';
@@ -519,7 +534,7 @@ textarea{min-height:140px;resize:vertical}
       img.src = p.url;
       img.alt = '증빙 ' + (i + 1);
       var cap = document.createElement('figcaption');
-      cap.textContent = '[' + formatWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음');
+      cap.textContent = '[' + formatPhotoWhen(p.capturedAt) + '] ' + (p.caption || '설명 없음');
       fig.appendChild(img);
       fig.appendChild(cap);
       thumbs.appendChild(fig);
